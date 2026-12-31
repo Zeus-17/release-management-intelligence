@@ -1506,7 +1506,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="section-header" style="margin-bottom:10px;">
     <div>
       <span class="card-title">Glossary</span>
-      <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px;">Sources: ITIL 4 · DORA · SAFe · AXELOS · DevOps</div>
+      <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px;">Sources: ITIL 4 · DORA · SAFe · PeopleCert · DevOps</div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
       <div class="freshness-bar"><div class="freshness-dot fresh" id="freshnessDot"></div><span id="freshnessText">Built-in guidance</span></div>
@@ -2080,11 +2080,11 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
       <div class="form-group"><label>Mean Time to Restore (MTTR)</label><input type="text" id="dora-mttr" placeholder="e.g. &lt;1 hour, 1-24 hours" oninput="saveDora()"></div>
     </div>
     <div class="info-box">
-      <strong>DORA performance bands:</strong><br>
-      Elite: Deploy on-demand; Lead time &lt;1 day; CFR &lt;5%; MTTR &lt;1 hour<br>
-      High: Deploy weekly–monthly; Lead time 1–7 days; CFR 5–10%; MTTR &lt;1 day<br>
-      Medium: Deploy monthly; Lead time 1–4 weeks; CFR 10–15%; MTTR 1–7 days<br>
-      Low: Deploy 6-monthly+; Lead time 1–6 months; CFR &gt;15%; MTTR &gt;1 week
+      <strong>DORA 2024 performance clusters:</strong><br>
+      Elite: Deploy on demand; Lead time &lt;1 day; CFR 5%; Recovery &lt;1 hour<br>
+      High: Deploy daily to weekly; Lead time 1 day to 1 week; CFR 20%; Recovery &lt;1 day<br>
+      Medium: Deploy weekly to monthly; Lead time 1 week to 1 month; CFR 10%; Recovery &lt;1 day<br>
+      Low: Deploy monthly to 6-monthly; Lead time 1 to 6 months; CFR 40%; Recovery 1 week to 1 month
     </div>
     <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('doraModal');refreshDashboard()">Save & Close</button></div>
   </div>
@@ -2282,7 +2282,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
   </div>
 
   <div style="font-size:11px;color:var(--text2);line-height:1.7;margin-bottom:10px;">
-    <strong style="color:var(--text);">Sources:</strong> ITIL 4 / AXELOS · DORA (dora.dev) · EU Regulation 2022/2554 · FCA Handbook · SAFe 6.0<br>
+    <strong style="color:var(--text);">Sources:</strong> ITIL 4 (PeopleCert) · DORA (dora.dev) · EU Regulation 2022/2554 · FCA Handbook · SAFe 6.0<br>
     <strong style="color:var(--text);">Next review:</strong> <span id="regNextReview">—</span>
   </div>
 
@@ -2311,6 +2311,12 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
         <span class="changelog-ver-date">May 2026</span>
         <span class="changelog-ver-current">Current</span>
       </div>
+      <div class="changelog-section-title">Content review (December 2026)</div>
+      <div class="changelog-item">ITIL: ITIL 4 is no longer described as the current edition. ITIL (Version 5) was released in early 2026; definitions in this tool remain ITIL 4</div>
+      <div class="changelog-item">DORA metrics: performance levels corrected to the published 2024 clusters everywhere they appear</div>
+      <div class="changelog-item">FCA: new operational incident and third party reporting rules (PS26/2), which apply from 18 March 2027, are flagged</div>
+      <div class="changelog-item">EU DORA notice no longer expires. DORA has applied since 17 January 2025 and still does</div>
+      <div class="changelog-item">Weekly monitor: matches whole words in headlines, reports a source that returns nothing as an error, and links each notice to its own source</div>
       <div class="changelog-section-title">Accuracy &amp; safety update (October 2026)</div>
       <div class="changelog-item">Keyword hints now match whole words and ignore negated phrases (“non-urgent”, “not an emergency”), so “download” no longer looks like “down” and “PFX certificate” no longer looks like “fx”; more terms are recognised (e.g. Stripe, BACS, Okta, iPhone)</div>
       <div class="changelog-item">Every hint now shows the words it matched, and is labelled as a keyword match to check, not an assessment</div>
@@ -2636,7 +2642,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
       <div class="welcome-choice" onclick="dismissWelcome();switchTab('reference')">
         <div class="welcome-choice-icon">📖</div>
         <div class="welcome-choice-title">Browse the reference</div>
-        <div class="welcome-choice-sub">ITIL 4, DORA Four Keys, SAFe, delivery model guidance, 60+ glossary terms, plus custom labels and regulatory content sourced from AXELOS, dora.dev and FCA.</div>
+        <div class="welcome-choice-sub">ITIL 4, DORA Four Keys, SAFe, delivery model guidance, 60+ glossary terms, plus custom labels and content based on PeopleCert (ITIL), dora.dev and FCA.</div>
       </div>
     </div>
     <button class="welcome-skip" onclick="dismissWelcome()">Skip — go straight to dashboard</button>
@@ -4731,9 +4737,9 @@ const FRAMEWORKS = [
     id:'itil4',
     icon:'📘',
     title:'ITIL 4 — Release Practice',
-    sub:'AXELOS / PeopleCert · ITIL 4 (current edition)',
+    sub:'PeopleCert · ITIL 4 (latest edition: ITIL Version 5)',
     content:`
-<strong>What ITIL 4 (current edition) says about Release Management</strong><br><br>
+<strong>What ITIL 4 says about Release Management</strong><br><br>
 ITIL 4 defines the <em>Release Management Practice</em> as: <em>"The purpose of the release management practice is to make new and changed services and features available for use."</em><br><br>
 <strong>Key ITIL 4 concepts for Release Managers:</strong><br>
 <ul style="margin:8px 0 8px 16px;font-size:12px;line-height:1.8;color:var(--text2);">
@@ -4752,10 +4758,10 @@ ITIL 4 defines the <em>Release Management Practice</em> as: <em>"The purpose of 
 </div>
 <strong>Seven Guiding Principles relevant to Release:</strong><br>
 <div style="font-size:12px;color:var(--text2);margin-top:6px;">Focus on value · Start where you are · Progress iteratively with feedback · Collaborate and promote visibility · Think and work holistically · Keep it simple and practical · Optimise and automate</div><br>
-<strong>Source:</strong> ITIL 4 Foundation (PeopleCert/AXELOS). Verify against current edition at <a href="https://www.axelos.com/certifications/itil-service-management/itil-4-foundation" target="_blank" style="color:var(--accent);">axelos.com ↗</a><br><br>
+<strong>Source:</strong> ITIL 4 Foundation (2019). ITIL is owned by PeopleCert: <a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1" target="_blank" style="color:var(--accent);">peoplecert.org ↗</a><br><br>
 <div style="background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.2);border-radius:7px;padding:10px 12px;font-size:11px;color:var(--text2);line-height:1.7;margin-top:4px;">
-<strong style="color:var(--purple);">ITIL Version Readiness</strong><br>
-Practice definitions in this tool are held in the updateable content layer — not compiled into the app. When AXELOS publish a new ITIL edition or material practice guide updates, the content layer updates automatically via the guidance check (📋 Guidance button) with no tool change required. For organisations running hybrid ITIL 4 / next-edition environments, the content layer is designed to support version-aware guidance alongside existing definitions. Check <a href="https://www.axelos.com" target="_blank" style="color:var(--accent);">axelos.com ↗</a> for the latest edition status and adopt at the pace that suits your organisation.
+<strong style="color:var(--purple);">ITIL 4 and ITIL (Version 5)</strong><br>
+Definitions in this tool are written against ITIL 4. PeopleCert released ITIL (Version 5) in early 2026, and it is now the latest edition. The two run in parallel for a period, and PeopleCert\'s current plan is to retire the ITIL 4 modules on 31 December 2027. Version 5 keeps the 34 management practices, Release Management included, largely the same, with some adjustments and a new grouping. ITIL 4 qualifications count as prerequisites for the higher-level Version 5 modules. Check <a href="https://www.peoplecert.org/help-and-support/faq-itil" target="_blank" style="color:var(--accent);">PeopleCert's ITIL FAQ ↗</a> for the latest position and adopt at the pace that suits your organisation.
 </div>
     `
   },
@@ -4768,16 +4774,16 @@ Practice definitions in this tool are held in the updateable content layer — n
 <strong>The DORA Four Keys</strong><br><br>
 DORA metrics, developed from over a decade of research by the DORA programme (annual research since 2014; dora.dev), measure software delivery performance. They are the industry standard for assessing DevOps maturity and release process effectiveness.<br><br>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;">
-  <div class="info-box"><strong>1. Deployment Frequency</strong><br>How often your organisation successfully releases to production.<br><span style="font-size:10px;color:var(--text3);">Elite: On-demand (multiple/day) · High: Daily–weekly · Medium: Weekly–monthly · Low: Monthly–6-monthly+</span></div>
-  <div class="info-box"><strong>2. Lead Time for Changes</strong><br>Time from code commit to production deployment.<br><span style="font-size:10px;color:var(--text3);">Elite: &lt;1 hour · High: &lt;1 day · Medium: 1–7 days · Low: 1 week–6 months</span></div>
-  <div class="info-box"><strong>3. Change Failure Rate</strong><br>% of deployments causing a production failure requiring hotfix or rollback.<br><span style="font-size:10px;color:var(--text3);">Elite/High: 0–15% · Medium: 16–30% · Low: 16–30%+ (aim for &lt;5%)</span></div>
-  <div class="info-box"><strong>4. Failed Deployment Recovery Time (MTTR)</strong><br>Time to restore service after a production failure.<br><span style="font-size:10px;color:var(--text3);">Elite: &lt;1 hour · High: &lt;1 day · Medium: 1 day–1 week · Low: &gt;6 months</span></div>
+  <div class="info-box"><strong>1. Deployment Frequency</strong><br>How often your organisation successfully releases to production.<br><span style="font-size:10px;color:var(--text3);">Elite: On demand · High: Daily to weekly · Medium: Weekly to monthly · Low: Monthly to 6-monthly</span></div>
+  <div class="info-box"><strong>2. Lead Time for Changes</strong><br>Time from code commit to production deployment.<br><span style="font-size:10px;color:var(--text3);">Elite: &lt;1 day · High: 1 day to 1 week · Medium: 1 week to 1 month · Low: 1 to 6 months</span></div>
+  <div class="info-box"><strong>3. Change Failure Rate</strong><br>% of deployments causing a production failure requiring hotfix or rollback.<br><span style="font-size:10px;color:var(--text3);">Elite: 5% · High: 20% · Medium: 10% · Low: 40%</span></div>
+  <div class="info-box"><strong>4. Failed Deployment Recovery Time (MTTR)</strong><br>Time to restore service after a production failure.<br><span style="font-size:10px;color:var(--text3);">Elite: &lt;1 hour · High: &lt;1 day · Medium: &lt;1 day · Low: 1 week to 1 month</span></div>
 </div>
 <strong>Why these matter for Release Managers:</strong><br>
 <div style="font-size:12px;color:var(--text2);margin-top:6px;">
   High change failure rates indicate quality gate failures — defects reaching production. Improving gate rigour (especially SIT/UAT quality) directly reduces CFR. Lead time reflects the efficiency of your end-to-end release process. MTTR reflects rollback preparedness — a key gate criterion.
 </div><br>
-<strong>Source:</strong> <a href="https://dora.dev" target="_blank" style="color:var(--accent);">dora.dev ↗</a> — DORA 2024 Accelerate State of DevOps Report.
+<strong>Source:</strong> <a href="https://dora.dev" target="_blank" style="color:var(--accent);">dora.dev ↗</a> — clusters from the 2024 Accelerate State of DevOps Report. They come from that year's survey, not fixed targets, which is why High shows a higher failure rate than Medium. The 2025 report replaced these four levels with team archetypes.
     `
   },
   {
@@ -4846,12 +4852,14 @@ The Scaled Agile Framework organises release management around <strong>Programme
 </ul>
 <strong>FCA — Operational Resilience</strong><br>
 <div style="font-size:12px;color:var(--text2);margin:6px 0 10px;">
-  FCA PS21/3 requires firms to identify important business services and set impact tolerances for them, and to be able to remain within those tolerances. Major releases affecting important business services should be assessed against those tolerances, with robust rollback plans.<br>
-  Reference: <a href="https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience" target="_blank" style="color:var(--accent);">FCA PS21/3 ↗</a>
+  FCA PS21/3 requires in-scope firms to identify important business services and set impact tolerances for them, and to be able to remain within those tolerances. Major releases affecting important business services should be assessed against those tolerances, with robust rollback plans.<br>
+  Reference: <a href="https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience" target="_blank" style="color:var(--accent);">FCA PS21/3 ↗</a><br>
+  New FCA rules on reporting operational incidents and material third party arrangements apply from 18 March 2027.<br>
+  Reference: <a href="https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting" target="_blank" style="color:var(--accent);">FCA PS26/2 ↗</a>
 </div>
 <strong>UK GDPR / Data Protection Act 2018</strong><br>
 <div style="font-size:12px;color:var(--text2);margin:6px 0;">
-  Releases that change how personal data is processed require Data Protection Impact Assessment (DPIA) review. ICO must be notified of personal data breaches within 72 hours.
+  Releases that change how personal data is processed require Data Protection Impact Assessment (DPIA) review. A notifiable personal data breach must be reported to the ICO without undue delay and, where feasible, within 72 hours of becoming aware of it.
 </div>
 <strong>CAB (Change Advisory Board)</strong><br>
 <div style="font-size:12px;color:var(--text2);margin-top:6px;">
@@ -4897,14 +4905,14 @@ const DM_REF = [
 ];
 
 const GLOSSARY = [
-  { term:'Release', def:'A version of a service or collection of configuration items made available for use. Distinct from Deployment — a release may span multiple deployments.', source:'ITIL 4 (current edition)' },
-  { term:'Deployment', def:'The activity of moving new or changed software, hardware, or other components to a live environment. A release can contain multiple deployments.', source:'ITIL 4 (current edition)' },
-  { term:'Release Model', def:'A predefined approach to managing a specific type of release, including steps, entry/exit criteria, roles and approvals.', source:'ITIL 4 (current edition)' },
+  { term:'Release', def:'A version of a service or collection of configuration items made available for use. Distinct from Deployment — a release may span multiple deployments.', source:'ITIL 4' },
+  { term:'Deployment', def:'The activity of moving new or changed software, hardware, or other components to a live environment. A release can contain multiple deployments.', source:'ITIL 4' },
+  { term:'Release Model', def:'A predefined approach to managing a specific type of release, including steps, entry/exit criteria, roles and approvals.', source:'ITIL 4' },
   { term:'Gate / Quality Gate', def:'A checkpoint in the release process where predefined entry and exit criteria must be satisfied before progression. Gates are mandatory unless formally waived.', source:'General practice' },
   { term:'Entry Criteria', def:'Conditions that must be met before a gate or phase can begin. E.g. "SIT environment is stable and test data is loaded."', source:'General practice' },
   { term:'Exit Criteria', def:'Conditions that must be met before a gate or phase can be considered complete and progression authorised.', source:'General practice' },
   { term:'Go / No-Go', def:'The formal decision point — typically a meeting or sign-off — at which authorised stakeholders decide whether to proceed with production deployment.', source:'General practice' },
-  { term:'Rollback', def:'The process of reverting a deployment to a previously stable state following a failure. Rollback plans should be documented, tested, and agreed before go-live.', source:'ITIL 4 (current edition) / DevOps' },
+  { term:'Rollback', def:'The process of reverting a deployment to a previously stable state following a failure. Rollback plans should be documented, tested, and agreed before go-live.', source:'ITIL 4 / DevOps' },
   { term:'Change Failure Rate (CFR)', def:'A DORA metric: the percentage of deployments to production that result in a failure requiring hotfix, rollback, or emergency change.', source:'DORA' },
   { term:'Deployment Frequency', def:'A DORA metric: how often an organisation successfully deploys to production. Higher frequency (with low CFR) indicates strong DevOps maturity.', source:'DORA' },
   { term:'Lead Time for Changes', def:'A DORA metric: the elapsed time from code commit to successful production deployment. Shorter lead times reflect more efficient pipelines.', source:'DORA' },
@@ -4916,8 +4924,8 @@ const GLOSSARY = [
   { term:'Blue-Green Deployment', def:'A deployment strategy using two identical environments. Traffic is switched from the live (Blue) to new (Green) environment, enabling zero-downtime releases and instant rollback.', source:'DevOps' },
   { term:'Canary Deployment', def:'A deployment strategy where the new version is released to a small subset of users first, gradually increasing percentage as confidence builds.', source:'DevOps' },
   { term:'Hypercare', def:'A post-deployment period (typically 24–72 hours) of heightened monitoring, support readiness, and rapid response capability following a go-live.', source:'General practice' },
-  { term:'CAB (Change Advisory Board)', def:'A group that supports change authorisation by assessing, prioritising, and scheduling changes. Required for regulated environments and high-risk releases.', source:'ITIL 4 (current edition)' },
-  { term:'Emergency CAB (ECAB)', def:'A subset of the CAB convened urgently to authorise emergency changes where normal CAB timing is not possible.', source:'ITIL 4 (current edition)' },
+  { term:'CAB (Change Advisory Board)', def:'A group that supports change authorisation by assessing, prioritising, and scheduling changes. Required for regulated environments and high-risk releases.', source:'ITIL 4' },
+  { term:'Emergency CAB (ECAB)', def:'A subset of the CAB convened urgently to authorise emergency changes where normal CAB timing is not possible.', source:'ITIL 4' },
   { term:'Release Freeze / Change Freeze', def:'A period during which no new changes are deployed to specified environments, typically around major events, quarter-end, or regulatory reporting windows.', source:'General practice' },
   { term:'Config Drift', def:'The gradual divergence between environment configurations (e.g. staging vs production). A leading cause of "works in UAT, fails in prod" incidents.', source:'DevOps' },
   { term:'Smoke Test', def:'A small set of critical tests run immediately post-deployment to confirm the system is operational before broader testing or user access is enabled.', source:'QA / DevOps' },
@@ -6167,7 +6175,7 @@ document.addEventListener('keydown', e => {
 // ═══════════════════════════════════════════════════════
 //  AUTO-UPDATE — content version check
 // ═══════════════════════════════════════════════════════
-const BAKED_CONTENT_VERSION = '2026-10-10'; // updated when content JSON changes
+const BAKED_CONTENT_VERSION = '2026-12-31'; // updated when content JSON changes
 
 function checkContentUpdate(){
   fetch('rm-content-v1.json?_=' + Date.now(), { cache:'no-store' })
@@ -6456,8 +6464,8 @@ function runDashboardAI(){
 
   if(blockers > 3) warnings.push(`${blockers} open release blockers across releases — review defect triage urgently.`);
   if(redRels  > 1) warnings.push(`${redRels} releases are RED status — escalation may be required.`);
-  if(!isNaN(cfr) && cfr > 15) warnings.push(`Change Failure Rate is ${cfr}% — above the DORA 'Medium' band threshold of 15%. Review quality gate rigour, particularly SIT and UAT coverage.`);
-  if(!isNaN(cfr) && cfr > 30) warnings.push(`Change Failure Rate of ${cfr}% is in the DORA 'Low' band. Consider pausing high-risk releases pending a process review.`);
+  if(!isNaN(cfr) && cfr > 15) warnings.push(`Change Failure Rate is ${cfr}% — above this tool's 15% alert level. Review quality gate rigour, particularly SIT and UAT coverage.`);
+  if(!isNaN(cfr) && cfr > 30) warnings.push(`Change Failure Rate of ${cfr}% is above this tool's 30% alert level. Consider pausing high-risk releases pending a process review.`);
 
   // Freeze window alert
   const today = new Date().toISOString().split('T')[0];
@@ -6481,13 +6489,11 @@ function runDashboardAI(){
 const CONTENT_WARNINGS = [
   {
     id:'dora_eu_jan2025',
-    text:'<strong>EU DORA applies from 17 January 2025.</strong> ICT change management obligations under Article 9 apply to in-scope financial entities. Verify your firm\'s obligations with your compliance team. Guidance in the Reference tab.',
-    expires:'2026-12-31'
+    text:'<strong>EU DORA applies from 17 January 2025.</strong> ICT change management obligations under Article 9 apply to in-scope financial entities. Verify your firm\'s obligations with your compliance team. Guidance in the Reference tab.'
   },
   {
     id:'itil4_edition',
-    text:'<strong>ITIL 4 content:</strong> Framework guidance reflects current ITIL 4 edition. AXELOS/PeopleCert publish periodic practice guide updates — verify at axelos.com before using for formal assessments.',
-    expires:'2027-01-01'
+    text:'<strong>ITIL edition:</strong> Guidance here is written against ITIL 4. ITIL (Version 5), released by PeopleCert in early 2026, is the latest edition. See the Reference tab.'
   }
 ];
 
@@ -7492,29 +7498,29 @@ function loadScenario(id){
 // ═══════════════════════════════════════════════════════
 const GLOSS_STANDARD = {
   release: [
-    {term:'Release',def:'A version of a service or collection of configuration items made available for use. A release may span multiple deployments.',source:'ITIL 4 (current edition)'},
-    {term:'Deployment',def:'Moving new or changed software, hardware or other components to a live environment. Distinct from a Release — one release can contain multiple deployments.',source:'ITIL 4 (current edition)'},
-    {term:'Release Model',def:'A predefined approach to managing a specific type of release, including steps, entry/exit criteria, roles and approvals. Reduces effort and improves consistency.',source:'ITIL 4 (current edition)'},
-    {term:'Release Policy',def:'A set of rules governing the types, frequency, authorisation and testing requirements for releases in an organisation.',source:'ITIL 4 (current edition)'},
+    {term:'Release',def:'A version of a service or collection of configuration items made available for use. A release may span multiple deployments.',source:'ITIL 4'},
+    {term:'Deployment',def:'Moving new or changed software, hardware or other components to a live environment. Distinct from a Release — one release can contain multiple deployments.',source:'ITIL 4'},
+    {term:'Release Model',def:'A predefined approach to managing a specific type of release, including steps, entry/exit criteria, roles and approvals. Reduces effort and improves consistency.',source:'ITIL 4'},
+    {term:'Release Policy',def:'A set of rules governing the types, frequency, authorisation and testing requirements for releases in an organisation.',source:'ITIL 4'},
     {term:'Go / No-Go',def:'The formal decision point at which authorised stakeholders decide whether to proceed with production deployment based on gate status and risk.',source:'General practice'},
     {term:'Gate / Quality Gate',def:'A checkpoint where predefined entry and exit criteria must be satisfied before progression. Mandatory unless formally waived with documented justification.',source:'General practice'},
     {term:'Entry Criteria',def:'Conditions that must be met before a gate or phase can begin. E.g. "SIT environment is stable and test data is loaded."',source:'General practice'},
     {term:'Exit Criteria',def:'Conditions that must be met before a gate is considered complete and progression is authorised.',source:'General practice'},
-    {term:'Rollback',def:'Reverting a deployment to a previously stable state following a failure. Plans must be documented, tested and agreed before go-live.',source:'ITIL 4 (current edition) / DevOps'},
+    {term:'Rollback',def:'Reverting a deployment to a previously stable state following a failure. Plans must be documented, tested and agreed before go-live.',source:'ITIL 4 / DevOps'},
     {term:'Hypercare',def:'A post-deployment period (typically 24–72 hours) of heightened monitoring, support readiness and rapid response following go-live.',source:'General practice'},
     {term:'Release Freeze / Change Freeze',def:'A period during which no new changes are deployed to specified environments — typically around major events, quarter-end or regulatory reporting windows.',source:'General practice'},
-    {term:'CAB (Change Advisory Board)',def:'A group that supports change authorisation by assessing, prioritising and scheduling changes. Required for high-risk releases in regulated environments.',source:'ITIL 4 (current edition)'},
-    {term:'Emergency CAB (ECAB)',def:'A subset of the CAB convened urgently to authorise emergency changes where normal CAB timing is not possible.',source:'ITIL 4 (current edition)'},
+    {term:'CAB (Change Advisory Board)',def:'A group that supports change authorisation by assessing, prioritising and scheduling changes. Required for high-risk releases in regulated environments.',source:'ITIL 4'},
+    {term:'Emergency CAB (ECAB)',def:'A subset of the CAB convened urgently to authorise emergency changes where normal CAB timing is not possible.',source:'ITIL 4'},
     {term:'Config Drift',def:'The gradual divergence between environment configurations (e.g. staging vs production). A leading cause of "works in UAT, fails in prod" incidents.',source:'DevOps'},
     {term:'Environment Promotion',def:'The controlled process of moving a release artefact from one environment to the next in the promotion pipeline (DEV → SIT → UAT → PRE-PROD → PROD).',source:'General / DevOps'},
     {term:'Release Manager',def:'The person responsible for coordinating the release process end-to-end: planning, gate management, stakeholder communication, deployment oversight and post-release monitoring.',source:'General practice'},
     {term:'Semantic Versioning (SemVer)',def:'Version numbering: MAJOR.MINOR.PATCH. Major = breaking changes; Minor = backward-compatible features; Patch = bug fixes. E.g. 2.4.1.',source:'semver.org'},
   ],
   dora: [
-    {term:'Deployment Frequency',def:'A DORA metric: how often an organisation successfully deploys to production. Elite: on-demand (multiple/day). High: daily–weekly. Medium: weekly–monthly. Low: monthly+.',source:'DORA'},
-    {term:'Lead Time for Changes',def:'A DORA metric: elapsed time from code commit to successful production deployment. Elite: <1 hour. High: <1 day. Medium: 1–7 days. Low: 1 week–6 months.',source:'DORA'},
-    {term:'Change Failure Rate (CFR)',def:'A DORA metric: percentage of deployments causing a production failure requiring hotfix or rollback. Elite/High: <15%. Medium: 10–15%. Low: 16–30%+.',source:'DORA'},
-    {term:'MTTR (Mean Time to Restore)',def:'A DORA metric: time to restore service after a production failure. Also "Failed Deployment Recovery Time". Elite: <1 hour. High: <1 day. Low: >1 week.',source:'DORA'},
+    {term:'Deployment Frequency',def:'A DORA metric: how often an organisation successfully deploys to production. 2024 clusters: Elite on demand. High daily to weekly. Medium weekly to monthly. Low monthly to 6-monthly.',source:'DORA'},
+    {term:'Lead Time for Changes',def:'A DORA metric: elapsed time from code commit to successful production deployment. 2024 clusters: Elite <1 day. High 1 day to 1 week. Medium 1 week to 1 month. Low 1 to 6 months.',source:'DORA'},
+    {term:'Change Failure Rate (CFR)',def:'A DORA metric: percentage of deployments causing a production failure requiring hotfix or rollback. 2024 clusters: Elite 5%. High 20%. Medium 10%. Low 40%.',source:'DORA'},
+    {term:'MTTR (Mean Time to Restore)',def:'A DORA metric: time to restore service after a production failure. Also "Failed Deployment Recovery Time". 2024 clusters: Elite <1 hour. High and Medium <1 day. Low 1 week to 1 month.',source:'DORA'},
     {term:'Blue-Green Deployment',def:'A strategy using two identical environments. Traffic switched instantly from Blue (live) to Green (new). Zero downtime, instant rollback.',source:'DevOps'},
     {term:'Canary Deployment',def:'New version deployed to a small subset of users first, gradually increasing percentage as confidence builds. Rollback = route all traffic to stable version.',source:'DevOps'},
     {term:'Feature Flag',def:'A mechanism to enable/disable features at runtime without a code deployment. Enables release on demand, instant rollback, and A/B testing.',source:'DevOps'},

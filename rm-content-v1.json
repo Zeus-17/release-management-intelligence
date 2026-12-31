@@ -1,10 +1,10 @@
 {
   "meta": {
-    "content_version": "2026-10-10",
+    "content_version": "2026-12-31",
     "schema_version": "1",
     "tool_version": "v1",
-    "changelog": "2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 9(4)(e) change management; Art. 9(4)(f) patches; Art. 19 incident reporting; removed incorrect Article 10 reference). Initial content layer. Framework guidance validated against: ITIL 4 current edition (AXELOS/PeopleCert), DORA dora.dev 2024 State of DevOps, SAFe 6.0, EU DORA Regulation 2022/2554 (in force Jan 2025), FCA PS21/3 Operational Resilience, UK GDPR/ICO guidance. Review quarterly or when AXELOS, DORA, FCA or EBA publish material updates.",
-    "next_review": "2026-08-29",
+    "changelog": "2026-12-31: Content review. EU DORA notice no longer expires. FCA PS26/2 added (applies from 18 March 2027). ITIL notes updated for ITIL (Version 5). DORA metric levels corrected to the 2024 report. PS21/3 scope and UK GDPR Article 33 wording tightened. | 2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 9(4)(e) change management; Art. 9(4)(f) patches; Art. 19 incident reporting; removed incorrect Article 10 reference). Initial content layer. Framework guidance validated against: ITIL 4 current edition (AXELOS/PeopleCert), DORA dora.dev 2024 State of DevOps, SAFe 6.0, EU DORA Regulation 2022/2554 (in force Jan 2025), FCA PS21/3 Operational Resilience, UK GDPR/ICO guidance. Review quarterly or when AXELOS, DORA, FCA or EBA publish material updates.",
+    "next_review": "2027-03-18",
     "maintainer": "Increment content_version to YYYY-MM-DD when updating. This file is fetched on page load to check for newer content than the baked-in version in the HTML.",
     "last_checked_at": "2026-12-28",
     "last_check_result": "notices_found"
@@ -13,35 +13,34 @@
     {
       "id": "dora_eu_jan2025",
       "type": "warn",
-      "title": "EU DORA applies from 17 January 2025",
+      "title": "EU DORA has applied since 17 January 2025",
       "text": "ICT change management obligations under DORA Article 9(4)(e) apply to in-scope EU financial entities: all changes to ICT systems must be recorded, tested, assessed, approved, implemented and verified in a controlled manner, and the change management process must be approved by appropriate lines of management. Verify your firm's obligations with your compliance team.",
       "applies_to": [
         "all"
       ],
-      "expires": "2027-01-01"
+      "authority": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj"
     },
     {
-      "id": "itil4_edition_note",
+      "id": "fca_ps26_2",
+      "type": "warn",
+      "title": "New FCA incident reporting rules from 18 March 2027",
+      "text": "FCA PS26/2 sets new rules for reporting operational incidents and material third party arrangements. They apply from 18 March 2027; the existing notification rules apply until then. Check what this means for your firm with your compliance team.",
+      "authority": "https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting",
+      "authorityName": "FCA — PS26/2",
+      "applies_to": [
+        "fca"
+      ],
+      "expires": "2027-09-30"
+    },
+    {
+      "id": "itil_edition_note",
       "type": "info",
-      "title": "ITIL 4 (current edition) — verify against axelos.com",
-      "text": "Framework guidance reflects ITIL 4 current edition (AXELOS/PeopleCert). Practice definitions are held in this content layer — not compiled into the app — so guidance can update without requiring app changes. As ITIL evolves, updated definitions and version-aware notes will be added here. For organisations running hybrid ITIL environments, adopt at the pace that suits your organisation. Verify at axelos.com for the latest edition status.",
+      "title": "ITIL edition",
+      "text": "Guidance in this tool is written against ITIL 4. ITIL (Version 5), released by PeopleCert in early 2026, is the latest edition. PeopleCert's current plan is to retire the ITIL 4 modules on 31 December 2027.",
       "applies_to": [
         "reference"
       ],
-      "expires": "2028-01-01"
-    },
-    {
-      "id": "eba_dora_20261228",
-      "type": "info",
-      "title": "EBA — EU DORA and operational resilience — new publication detected",
-      "text": "​The EBA proposes targeted simplification of the EU credit risk framework to enhance efficiency and risk sensitivity while preserving prudential soundness. Review for relevance to your EU DORA obligations. Always verify at the authoritative source.",
-      "authority": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "authorityName": "EU DORA — Digital Operational Resilience Act (EUR-Lex Official Journal)",
-      "detected": "2026-12-28",
-      "applies_to": [
-        "eu_dora"
-      ],
-      "expires": "2027-03-28"
+      "authority": "https://www.peoplecert.org/help-and-support/faq-itil"
     }
   ],
   "regulatory_references": {
@@ -49,47 +48,53 @@
       "title": "DORA Article 9 — Protection and prevention",
       "summary": "Article 9(4)(e): financial entities must implement documented policies, procedures and controls for ICT change management so that all changes to ICT systems are recorded, tested, assessed, approved, implemented and verified in a controlled manner; the process must be approved by appropriate lines of management. Article 9(4)(f): documented policies for patches and updates.",
       "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "validated": "2026-01-15"
+      "validated": "2026-10-10"
     },
     "fca_ps21_3": {
       "title": "FCA PS21/3 — Building Operational Resilience",
-      "summary": "FCA-regulated firms must identify important business services, set impact tolerances, and ensure their change programmes do not breach those tolerances. Major releases affecting important business services require robust testing and rollback plans.",
+      "summary": "In-scope firms (including banks, building societies, PRA-designated investment firms, insurers, enhanced scope SM&CR firms, and payment and e-money institutions) must identify their important business services, set impact tolerances for them and be able to remain within those tolerances. The transitional period ended on 31 March 2025. Tool guidance: assess major releases affecting important business services against those tolerances, with tested rollback plans.",
       "url": "https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience",
-      "validated": "2026-01-15"
+      "validated": "2026-12-31"
+    },
+    "fca_ps26_2": {
+      "title": "FCA PS26/2 — Operational incident and third party reporting",
+      "summary": "Final rules published on 18 March 2026 and in force from 18 March 2027, with guidance in FG26/3 (incidents) and FG26/4 (third parties). They define an operational incident, set the thresholds for reporting one, and give firms a single submission for the FCA, PRA and Bank of England. Existing notification rules apply until then.",
+      "url": "https://www.fca.org.uk/publications/policy-statements/ps26-2-operational-incident-third-party-reporting",
+      "validated": "2026-12-31"
     },
     "uk_gdpr_article_33": {
       "title": "UK GDPR Article 33 — Personal data breach notification",
-      "summary": "Personal data breaches must be notified to the ICO within 72 hours of becoming aware. Releases that cause data breaches trigger this obligation. Controller must document all breaches.",
+      "summary": "A personal data breach must be notified to the ICO without undue delay and, where feasible, within 72 hours of becoming aware of it, unless it is unlikely to result in a risk to people's rights and freedoms. A release that causes such a breach triggers this duty. Controllers must document all breaches, including those not notified. The ICO has been the Information Commission since 30 September 2026; the duty is unchanged.",
       "url": "https://ico.org.uk/for-organisations/report-a-breach/",
-      "validated": "2026-01-15"
+      "validated": "2026-12-31"
     }
   },
   "dora_metrics": {
-    "source": "DORA Research Program — dora.dev",
-    "validated": "2026-01-15",
+    "source": "DORA — 2024 Accelerate State of DevOps Report (dora.dev). Survey clusters for that year, not fixed targets. The 2025 report replaced these levels with team archetypes.",
+    "validated": "2026-12-31",
     "bands": {
       "deployment_frequency": {
-        "elite": "On-demand (multiple times per day)",
+        "elite": "On demand",
         "high": "Between once per day and once per week",
         "medium": "Between once per week and once per month",
-        "low": "Fewer than once per month"
+        "low": "Between once per month and once every six months"
       },
       "lead_time_for_changes": {
-        "elite": "Less than one hour",
+        "elite": "Less than one day",
         "high": "Between one day and one week",
         "medium": "Between one week and one month",
         "low": "Between one month and six months"
       },
       "change_failure_rate": {
-        "elite": "0–5%",
-        "high": "5–10%",
-        "medium": "10–15%",
-        "low": "16–30%+"
+        "elite": "5%",
+        "high": "20%",
+        "medium": "10%",
+        "low": "40%"
       },
       "failed_deployment_recovery_time": {
         "elite": "Less than one hour",
         "high": "Less than one day",
-        "medium": "Between one day and one week",
+        "medium": "Less than one day",
         "low": "Between one week and one month"
       }
     }
@@ -112,22 +117,22 @@
       "validated": "2026-05-29"
     },
     {
-      "framework": "ITIL 4",
-      "update": "ITIL 4 Release Management practice guide current edition. AXELOS publish periodic updates — verify at axelos.com for any amendments since this content version.",
-      "url": "https://www.axelos.com",
-      "validated": "2026-05-29"
+      "framework": "ITIL",
+      "update": "ITIL (Version 5) was released by PeopleCert in early 2026 and is the latest edition. It keeps the 34 management practices largely the same, with some adjustments and a new grouping. This tool is written against ITIL 4.",
+      "url": "https://www.peoplecert.org/help-and-support/faq-itil",
+      "validated": "2026-12-31"
     },
     {
       "framework": "DORA Metrics",
-      "update": "DORA 2024 State of DevOps Report published. Key finding: elite performers deploy on-demand with CFR below 5% and MTTR under 1 hour. See dora.dev for updated performance bands.",
+      "update": "The 2024 report's elite cluster deploys on demand with a lead time under one day, a change failure rate of 5% and recovery in under one hour. The 2025 report (State of AI-assisted Software Development) replaced the elite, high, medium and low levels with team archetypes.",
       "url": "https://dora.dev",
-      "validated": "2026-05-29"
+      "validated": "2026-12-31"
     },
     {
       "framework": "SAFe",
-      "update": "SAFe 6.0 is the current edition. SAFe 5.x guidance remains broadly applicable. Verify framework version with your SAFe Practice Consultant.",
+      "update": "SAFe 6.0 was released in March 2023. Scaled Agile has since moved away from version numbers and now identifies releases by date. Verify the release you follow with your SAFe Practice Consultant.",
       "url": "https://scaledagileframework.com",
-      "validated": "2026-05-29"
+      "validated": "2026-12-31"
     }
   ],
   "platform_notes": {

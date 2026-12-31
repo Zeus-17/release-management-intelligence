@@ -2,7 +2,7 @@
 
 <!--
 [![Version](https://img.shields.io/badge/version-v1.6-10b981?style=flat-square)](https://Zeus-17.github.io/release-management-intelligence/)
-[![ITIL 4](https://img.shields.io/badge/ITIL_4-Current_Edition-6366f1?style=flat-square)](https://www.axelos.com/certifications/itil-service-management/itil-4-foundation)
+[![ITIL 4](https://img.shields.io/badge/ITIL_4-Aligned-6366f1?style=flat-square)](https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1)
 [![DORA Metrics](https://img.shields.io/badge/DORA_Metrics-Four_Keys-38bdf8?style=flat-square)](https://dora.dev/guides/dora-metrics/)
 [![EU DORA](https://img.shields.io/badge/EU_DORA-Digital_Operational_Resilience_Act-f59e0b?style=flat-square)](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554)
 [![SAFe](https://img.shields.io/badge/SAFe-6.0-8b5cf6?style=flat-square)](https://scaledagileframework.com)
@@ -55,14 +55,14 @@ The tool covers the full release lifecycle, from first planning to formal PIR si
 
 | Framework | Scope |
 |---|---|
-| **ITIL 4 (current edition)** | Release Management practice, gate criteria, change types, PIR and CAB. Source: [axelos.com](https://www.axelos.com/certifications/itil-service-management/itil-4-foundation) |
+| **ITIL 4** | Release Management practice, gate criteria, change types, PIR and CAB. ITIL (Version 5), released in early 2026, is the latest edition; definitions here are ITIL 4. Source: [peoplecert.org](https://www.peoplecert.org/help-and-support/faq-itil) |
 | **DORA Metrics (Four Keys)** | Deployment frequency, lead time for changes, change failure rate and MTTR tracked on the dashboard. Source: [dora.dev](https://dora.dev/guides/dora-metrics/) |
 | **EU DORA (Digital Operational Resilience Act)** | Regulation (EU) 2022/2554, in force January 2025. Article 9 ICT change management obligations surface as regulatory flags in AI rules and gate guidance. Source: [EUR-Lex (Official Journal)](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554) |
 | **SAFe 6.0** | Jira Align and Portfolio Epic support in golden thread and tracking references. Source: [scaledagileframework.com](https://scaledagileframework.com) |
 | **FCA PS21/3** | Operational resilience awareness in gate guidance. Source: [fca.org.uk](https://www.fca.org.uk/publications/policy-statements/ps21-3-building-operational-resilience) |
 | **UK GDPR / ICO** | GDPR keyword detection in AI rules and 72-hour notification awareness. Source: [ico.org.uk](https://ico.org.uk/for-organisations/report-a-breach/) |
 
-> Practice definitions are held in the updateable content layer (`rm-content-v1.json`). As ITIL evolves, guidance updates automatically with no app changes required.
+> Regulatory notices and framework updates are held in the content layer (`rm-content-v1.json`), which updates without an app change. Practice definitions are part of the tool itself. A weekly GitHub Actions job checks EBA and FCA news and GOV.UK data protection pages. It does not check ico.org.uk, which has no feed it can read.
 
 ---
 

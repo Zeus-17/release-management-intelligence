@@ -3,7 +3,7 @@
   "toolFile": "rm-tool-v1.html",
   "releaseRuleCount": 9,
   "defectRuleCount": 8,
-  "contentBaked": "2026-10-10"
+  "contentBaked": "2026-12-31"
  },
  "release": {
   "rel-payment": {"shown": true, "cls": "ai-hint danger show", "html": "<div class=\"ai-hint-label\">⬡ Intelligence</div><strong>Payment / Financial system detected.</strong> This release likely has regulatory obligations. Ensure: change-management controls under DORA Article 9(4)(e) are evidenced (the change is recorded, tested, assessed, approved, implemented and verified); PCI-DSS scope is assessed if card data is involved; CAB approval is obtained before go-live; rollback and incident escalation paths are pre-agreed with your CISO and compliance team.<div class=\"ai-hint-matched\" style=\"font-size:10px;opacity:.75;margin-top:6px;\">Matched “<em>payment</em>” — a keyword match, not an assessment. Check it applies.</div>"},
