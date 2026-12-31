@@ -6,7 +6,7 @@
     "changelog": "2026-12-31: Content review. EU DORA notice no longer expires. FCA PS26/2 added (applies from 18 March 2027). ITIL notes updated for ITIL (Version 5). DORA metric levels corrected to the 2024 report. PS21/3 scope and UK GDPR Article 33 wording tightened. | 2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 9(4)(e) change management; Art. 9(4)(f) patches; Art. 19 incident reporting; removed incorrect Article 10 reference). Initial content layer. Framework guidance validated against: ITIL 4 current edition (AXELOS/PeopleCert), DORA dora.dev 2024 State of DevOps, SAFe 6.0, EU DORA Regulation 2022/2554 (in force Jan 2025), FCA PS21/3 Operational Resilience, UK GDPR/ICO guidance. Review quarterly or when AXELOS, DORA, FCA or EBA publish material updates.",
     "next_review": "2027-03-18",
     "maintainer": "Increment content_version to YYYY-MM-DD when updating. This file is fetched on page load to check for newer content than the baked-in version in the HTML.",
-    "last_checked_at": "2026-12-28",
+    "last_checked_at": "2026-12-31",
     "last_check_result": "notices_found"
   },
   "content_warnings": [
@@ -41,6 +41,34 @@
         "reference"
       ],
       "authority": "https://www.peoplecert.org/help-and-support/faq-itil"
+    },
+    {
+      "id": "eba_dora_20261222",
+      "type": "info",
+      "title": "EBA — EU DORA and operational resilience — new publication detected",
+      "text": "Joint Board of Appeal dismisses InterXion HeadQuarters B.V.’s appeal against the ESAs on DORA designation. Review for relevance to your EU DORA obligations. Always verify at the authoritative source.",
+      "authority": "https://www.eba.europa.eu/publications-and-media/press-releases/joint-board-appeal-dismisses-interxion-headquarters-bvs-appeal-against-esas-dora-designation",
+      "authorityName": "EBA — original publication",
+      "published": "2026-12-22",
+      "detected": "2026-12-31",
+      "applies_to": [
+        "eu_dora"
+      ],
+      "expires": "2027-03-31"
+    },
+    {
+      "id": "uk_dp_20261218",
+      "type": "info",
+      "title": "GOV.UK — UK data protection law — new publication detected",
+      "text": "Data Use and Access Act 2025: plans for commencement. Review for relevance to your UK data protection obligations. Always verify at the authoritative source.",
+      "authority": "https://www.gov.uk/guidance/data-use-and-access-act-2025-plans-for-commencement",
+      "authorityName": "GOV.UK — original publication",
+      "published": "2026-12-18",
+      "detected": "2026-12-31",
+      "applies_to": [
+        "uk_gdpr"
+      ],
+      "expires": "2027-03-31"
     }
   ],
   "regulatory_references": {
