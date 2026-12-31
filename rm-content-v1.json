@@ -3,7 +3,7 @@
     "content_version": "2026-12-31",
     "schema_version": "1",
     "tool_version": "v1",
-    "changelog": "2026-12-31: Content review. EU DORA notice no longer expires. FCA PS26/2 added (applies from 18 March 2027). ITIL notes updated for ITIL (Version 5). DORA metric levels corrected to the 2024 report. PS21/3 scope and UK GDPR Article 33 wording tightened. | 2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 9(4)(e) change management; Art. 9(4)(f) patches; Art. 19 incident reporting; removed incorrect Article 10 reference). Initial content layer. Framework guidance validated against: ITIL 4 current edition (AXELOS/PeopleCert), DORA dora.dev 2024 State of DevOps, SAFe 6.0, EU DORA Regulation 2022/2554 (in force Jan 2025), FCA PS21/3 Operational Resilience, UK GDPR/ICO guidance. Review quarterly or when AXELOS, DORA, FCA or EBA publish material updates.",
+    "changelog": "2026-12-31: Content review. EU DORA notice no longer expires. FCA PS26/2 added (applies from 18 March 2027). ITIL notes updated for ITIL (Version 5). DORA metric levels corrected to the 2024 report. ServiceNow field names corrected and CAB wording aligned to ITIL 4 and DORA Article 9. PS21/3 scope and UK GDPR Article 33 wording tightened. | 2026-10-10: DORA citations corrected against Regulation (EU) 2022/2554 (Art. 9(4)(e) change management; Art. 9(4)(f) patches; Art. 19 incident reporting; removed incorrect Article 10 reference). Initial content layer. Framework guidance validated against: ITIL 4 current edition (AXELOS/PeopleCert), DORA dora.dev 2024 State of DevOps, SAFe 6.0, EU DORA Regulation 2022/2554 (in force Jan 2025), FCA PS21/3 Operational Resilience, UK GDPR/ICO guidance. Review quarterly or when AXELOS, DORA, FCA or EBA publish material updates.",
     "next_review": "2027-03-18",
     "maintainer": "Increment content_version to YYYY-MM-DD when updating. This file is fetched on page load to check for newer content than the baked-in version in the HTML.",
     "last_checked_at": "2026-12-31",
@@ -76,7 +76,7 @@
       "title": "DORA Article 9 — Protection and prevention",
       "summary": "Article 9(4)(e): financial entities must implement documented policies, procedures and controls for ICT change management so that all changes to ICT systems are recorded, tested, assessed, approved, implemented and verified in a controlled manner; the process must be approved by appropriate lines of management. Article 9(4)(f): documented policies for patches and updates.",
       "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
-      "validated": "2026-10-10"
+      "validated": "2026-12-31"
     },
     "fca_ps21_3": {
       "title": "FCA PS21/3 — Building Operational Resilience",
@@ -164,9 +164,9 @@
     }
   ],
   "platform_notes": {
-    "jira_note": "Jira REST API v3 field names current as of 2026. Project-specific field IDs (customfield_xxxxx) vary by instance.",
-    "ado_note": "Azure DevOps REST API 7.1 current as of 2026. Work item type and field names vary by process template (Agile, Scrum, CMMI).",
-    "servicenow_note": "ServiceNow change management table: change_request. Key fields: short_description, description, risk, impact, assignment_group, cmdb_ci, planned_start_date, planned_end_date.",
-    "validated": "2026-05-29"
+    "jira_note": "Jira Cloud REST API v3 is the latest version. Project-specific field IDs (customfield_xxxxx) vary by instance.",
+    "ado_note": "Azure DevOps REST API 7.1 is in current use in Microsoft's documentation, with 7.2 also documented. Work item type and field names vary by process template (Agile, Scrum, CMMI).",
+    "servicenow_note": "Table: change_request. Default fields: short_description, description, type, risk, impact, assignment_group, cmdb_ci, start_date, end_date, justification, implementation_plan, backout_plan, test_plan. Checked in December 2026 against published table references, not a live instance.",
+    "validated": "2026-12-31"
   }
 }

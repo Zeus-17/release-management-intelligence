@@ -1708,7 +1708,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
   <div class="int-pane" id="itab_servicenow">
     <div class="int-platform-card">
       <div class="int-platform-title">🟩 ServiceNow — Change Request (CHG)</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Paste-ready Change Request record for CAB submission. Field names match ServiceNow <code style="font-family:var(--mono);background:var(--surface2);padding:1px 5px;border-radius:3px;">change_request</code> table (Washington DC / Xanadu).</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Paste-ready Change Request record. Field names match ServiceNow <code style="font-family:var(--mono);background:var(--surface2);padding:1px 5px;border-radius:3px;">change_request</code> table defaults. Check custom fields with your ServiceNow admin.</div>
       <select id="int-snow-release" style="margin-bottom:10px;" onchange="generateSnowOutput()"><option value="">Select a release…</option></select>
       <div class="int-code" id="int-snow-output">Select a release above to generate ServiceNow CHG record.</div>
       <button class="copy-btn" onclick="copyIntOutput('int-snow-output')">Copy</button>
@@ -2316,6 +2316,8 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
       <div class="changelog-item">DORA metrics: performance levels corrected to the published 2024 clusters everywhere they appear</div>
       <div class="changelog-item">FCA: new operational incident and third party reporting rules (PS26/2), which apply from 18 March 2027, are flagged</div>
       <div class="changelog-item">EU DORA notice no longer expires. DORA has applied since 17 January 2025 and still does</div>
+      <div class="changelog-item">CAB wording: now follows ITIL 4 and the DORA text. Neither requires a CAB for every change</div>
+      <div class="changelog-item">ServiceNow output: uses the default field names start_date, end_date and backout_plan, and the default risk value Moderate</div>
       <div class="changelog-item">Weekly monitor: matches whole words in headlines, reports a source that returns nothing as an error, and links each notice to its own source</div>
       <div class="changelog-section-title">Accuracy &amp; safety update (October 2026)</div>
       <div class="changelog-item">Keyword hints now match whole words and ignore negated phrases (“non-urgent”, “not an emergency”), so “download” no longer looks like “down” and “PFX certificate” no longer looks like “fx”; more terms are recognised (e.g. Stripe, BACS, Okta, iPhone)</div>
@@ -4863,7 +4865,7 @@ The Scaled Agile Framework organises release management around <strong>Programme
 </div>
 <strong>CAB (Change Advisory Board)</strong><br>
 <div style="font-size:12px;color:var(--text2);margin-top:6px;">
-  For regulated environments, releases typically require CAB approval. Emergency releases use an Emergency CAB (ECAB). All approvals should be time-stamped and documented for audit.
+  In ITIL 4 a CAB is one form of change authority, the person or group that authorises a change. Many regulated firms send higher-risk releases to a CAB and emergency ones to an Emergency CAB (ECAB), but that is their policy, not an ITIL or DORA rule. All approvals should be time-stamped and documented for audit.
 </div>
     `
   }
@@ -4924,8 +4926,8 @@ const GLOSSARY = [
   { term:'Blue-Green Deployment', def:'A deployment strategy using two identical environments. Traffic is switched from the live (Blue) to new (Green) environment, enabling zero-downtime releases and instant rollback.', source:'DevOps' },
   { term:'Canary Deployment', def:'A deployment strategy where the new version is released to a small subset of users first, gradually increasing percentage as confidence builds.', source:'DevOps' },
   { term:'Hypercare', def:'A post-deployment period (typically 24–72 hours) of heightened monitoring, support readiness, and rapid response capability following a go-live.', source:'General practice' },
-  { term:'CAB (Change Advisory Board)', def:'A group that supports change authorisation by assessing, prioritising, and scheduling changes. Required for regulated environments and high-risk releases.', source:'ITIL 4' },
-  { term:'Emergency CAB (ECAB)', def:'A subset of the CAB convened urgently to authorise emergency changes where normal CAB timing is not possible.', source:'ITIL 4' },
+  { term:'CAB (Change Advisory Board)', def:'A group that supports change authorisation by assessing, prioritising, and scheduling changes. In ITIL 4 it is one form of change authority, not a requirement for every change. Often used for high-risk releases.', source:'ITIL 4' },
+  { term:'Emergency CAB (ECAB)', def:'A subset of the CAB convened urgently to authorise emergency changes where normal CAB timing is not possible. The name comes from earlier ITIL versions. ITIL 4 only asks for a suitable change authority.', source:'ITIL 4' },
   { term:'Release Freeze / Change Freeze', def:'A period during which no new changes are deployed to specified environments, typically around major events, quarter-end, or regulatory reporting windows.', source:'General practice' },
   { term:'Config Drift', def:'The gradual divergence between environment configurations (e.g. staging vs production). A leading cause of "works in UAT, fails in prod" incidents.', source:'DevOps' },
   { term:'Smoke Test', def:'A small set of critical tests run immediately post-deployment to confirm the system is operational before broader testing or user access is enabled.', source:'QA / DevOps' },
@@ -6227,7 +6229,7 @@ const RELEASE_AI_RULES = [
     id: 'payment',
     pattern: /\b(payments?|checkouts?|billing|invoices?|transactions?|pci|finance|banking|fx|trading|settlements?|stripe|paypal|adyen|worldpay|klarna|bacs|chaps|sepa|apple pay|google pay|refunds?|payouts?|direct debits?|wire transfers?|card payments?|merchants?)\b/i,
     level: 'danger',
-    hint: '<strong>Payment / Financial system detected.</strong> This release likely has regulatory obligations. Ensure: change-management controls under DORA Article 9(4)(e) are evidenced (the change is recorded, tested, assessed, approved, implemented and verified); PCI-DSS scope is assessed if card data is involved; CAB approval is obtained before go-live; rollback and incident escalation paths are pre-agreed with your CISO and compliance team.'
+    hint: '<strong>Payment / Financial system detected.</strong> This release likely has regulatory obligations. Ensure: change-management controls under DORA Article 9(4)(e) are evidenced (the change is recorded, tested, assessed, approved, implemented and verified); PCI-DSS scope is assessed if card data is involved; the approval your change process requires (often CAB) is obtained before go-live; rollback and incident escalation paths are pre-agreed with your CISO and compliance team.'
   },
   {
     pattern: /\b(auth|authn|authz|authenticat\w*|authoris\w*|authoriz\w*|oauth2?|logins?|sso|saml|identity|passwords?|credentials?|2fa|mfa|ldap|active directory|okta|single sign-on|sign-?in|passkeys?|biometric|authenticator|openid|oidc|kerberos)\b/i,
@@ -6242,7 +6244,7 @@ const RELEASE_AI_RULES = [
   {
     pattern: /\b(emergency|urgent|p1|critical fix|hotfix|hot-fix|sev1|severity 1|major incident|out[ -]of[ -]band|sev ?1)\b/i,
     level: 'danger',
-    hint: '<strong>Emergency release pattern detected.</strong> Compressed gate process applies: Dev Complete → Go/No-Go → Deploy → Hypercare. All gate waivers require Director-level approval and must be documented. Post-implementation review is mandatory within 5 business days. ECAB (Emergency CAB) approval required in regulated environments.'
+    hint: '<strong>Emergency release pattern detected.</strong> Compressed gate process applies: Dev Complete → Go/No-Go → Deploy → Hypercare. All gate waivers require Director-level approval and must be documented. Post-implementation review is mandatory within 5 business days. Get approval from your emergency change authority (often an ECAB).'
   },
   {
     pattern: /\b(mobile|ios|android|app stores?|google play|testflight|iphone|ipad|apk)\b/i,
@@ -7509,8 +7511,8 @@ const GLOSS_STANDARD = {
     {term:'Rollback',def:'Reverting a deployment to a previously stable state following a failure. Plans must be documented, tested and agreed before go-live.',source:'ITIL 4 / DevOps'},
     {term:'Hypercare',def:'A post-deployment period (typically 24–72 hours) of heightened monitoring, support readiness and rapid response following go-live.',source:'General practice'},
     {term:'Release Freeze / Change Freeze',def:'A period during which no new changes are deployed to specified environments — typically around major events, quarter-end or regulatory reporting windows.',source:'General practice'},
-    {term:'CAB (Change Advisory Board)',def:'A group that supports change authorisation by assessing, prioritising and scheduling changes. Required for high-risk releases in regulated environments.',source:'ITIL 4'},
-    {term:'Emergency CAB (ECAB)',def:'A subset of the CAB convened urgently to authorise emergency changes where normal CAB timing is not possible.',source:'ITIL 4'},
+    {term:'CAB (Change Advisory Board)',def:'A group that supports change authorisation by assessing, prioritising and scheduling changes. In ITIL 4 it is one form of change authority, not a requirement for every change. Often used for high-risk releases.',source:'ITIL 4'},
+    {term:'Emergency CAB (ECAB)',def:'A subset of the CAB convened urgently to authorise emergency changes where normal CAB timing is not possible. The name comes from earlier ITIL versions. ITIL 4 only asks for a suitable change authority.',source:'ITIL 4'},
     {term:'Config Drift',def:'The gradual divergence between environment configurations (e.g. staging vs production). A leading cause of "works in UAT, fails in prod" incidents.',source:'DevOps'},
     {term:'Environment Promotion',def:'The controlled process of moving a release artefact from one environment to the next in the promotion pipeline (DEV → SIT → UAT → PRE-PROD → PROD).',source:'General / DevOps'},
     {term:'Release Manager',def:'The person responsible for coordinating the release process end-to-end: planning, gate management, stakeholder communication, deployment oversight and post-release monitoring.',source:'General practice'},
@@ -7539,10 +7541,10 @@ const GLOSS_STANDARD = {
     {term:'DPIA (Data Protection Impact Assessment)',def:'A process to identify and minimise data protection risks before a release that changes how personal data is processed. Required under UK GDPR Article 35 where the processing is likely to result in a high risk to individuals.',source:'UK GDPR'},
   ],
   regulatory: [
-    {term:'DORA (EU Digital Operational Resilience Act)',def:'EU Regulation 2022/2554, applying from 17 January 2025. Requires financial entities to implement ICT change management procedures including release approval and post-implementation review.',source:'EU Regulation 2022/2554'},
+    {term:'DORA (EU Digital Operational Resilience Act)',def:'EU Regulation 2022/2554, applying from 17 January 2025. Article 9(4)(e) requires financial entities to have documented ICT change management so that all changes are recorded, tested, assessed, approved, implemented and verified in a controlled manner.',source:'EU Regulation 2022/2554'},
     {term:'FCA PS21/3',def:'FCA Operational Resilience policy statement requiring firms to identify important business services and set impact tolerances for them, and to be able to remain within those tolerances.',source:'FCA'},
     {term:'UK GDPR Article 33',def:'Requires notifying the ICO without undue delay and, where feasible, within 72 hours of becoming aware of a personal data breach, unless it is unlikely to result in a risk to people\'s rights and freedoms. Releases that cause data breaches trigger this obligation.',source:'UK GDPR / ICO'},
-    {term:'CAB Approval',def:'For DORA-in-scope entities: all ICT changes must be subject to formal approval by authorised personnel prior to implementation (Article 9(4)(e)). CAB approval satisfies this requirement.',source:'DORA Article 9'},
+    {term:'CAB Approval',def:'DORA Article 9(4)(e) requires ICT changes to be approved, and the change management process itself to be approved by appropriate lines of management. It does not mention a CAB. A documented CAB decision is one way to evidence approval.',source:'DORA Article 9'},
   ]
 };
 
@@ -7556,10 +7558,10 @@ const GLOSS_PLATFORM = {
     {term:'Release Notes Page',def:'A structured Confluence page documenting what changed in a release, known issues, and post-release notes. Template available in the Integration Hub.',source:'Atlassian Confluence'},
   ],
   snow: [
-    {term:'change_request (ServiceNow)',def:'The ServiceNow table for Change Requests (CHG records). Key fields: short_description, description, risk, impact, assignment_group, planned_start_date, planned_end_date.',source:'ServiceNow'},
+    {term:'change_request (ServiceNow)',def:'The ServiceNow table for Change Requests (CHG records). Key fields: short_description, description, risk, impact, assignment_group, start_date and end_date (labelled Planned start date and Planned end date), backout_plan.',source:'ServiceNow'},
     {term:'change_task (ServiceNow)',def:'Child tasks of a Change Request. Used to break the implementation into discrete steps with individual assignees.',source:'ServiceNow'},
     {term:'CAB Workbench',def:'The ServiceNow module used to manage CAB meeting agendas, votes and decisions. CHG records appear here for approval.',source:'ServiceNow'},
-    {term:'Risk Assessment (ServiceNow)',def:'A structured questionnaire in the ServiceNow Change form that calculates a risk score. Influences whether CAB approval is required.',source:'ServiceNow'},
+    {term:'Risk Assessment (ServiceNow)',def:'A structured questionnaire in the ServiceNow Change form that calculates a risk score. Many organisations use it to decide the approval route, including whether CAB approval is needed.',source:'ServiceNow'},
     {term:'CMDB CI',def:'Configuration Item — the affected service, application or infrastructure component linked to a Change Request. Populated via the cmdb_ci field.',source:'ServiceNow'},
   ],
   ado: [
@@ -7788,18 +7790,17 @@ function generateSnowOutput(){
 short_description: [RELEASE] ${rel.name}
 description:       ${rel.notes||'—'}
 type:              ${rel.type==='emergency'?'emergency':'normal'}
-risk:              ${rel.type==='major'||rel.type==='emergency'?'High':'Medium'}
+risk:              ${rel.type==='major'||rel.type==='emergency'?'High':'Moderate'}
 impact:            2 - Medium
 assignment_group:  [Your Release Team Group]
 assigned_to:       ${rel.rm||'[Release Manager]'}
-planned_start_date:${rel.targetDate||'[TBD]'} 08:00:00
-planned_end_date:  ${rel.targetDate||'[TBD]'} 22:00:00
+start_date:        ${rel.targetDate||'[TBD]'} 08:00:00
+end_date:          ${rel.targetDate||'[TBD]'} 22:00:00
 cmdb_ci:           [Primary affected CI name]
 category:          Software
-subcategory:       Release
 justification:     ${rel.notes?.substring(0,200)||'Release as planned.'}
 implementation_plan: See release runbook and gate sign-offs.
-rollback_plan:     ${rel.deliveryModels?.includes('cloud')?'Redeploy previous revision via CI/CD pipeline.':rel.deliveryModels?.includes('legacy')?'Restore pre-deployment DB snapshot; redeploy previous WAR/EAR.':'See delivery-model specific rollback runbook.'}
+backout_plan:      ${rel.deliveryModels?.includes('cloud')?'Redeploy previous revision via CI/CD pipeline.':rel.deliveryModels?.includes('legacy')?'Restore pre-deployment DB snapshot; redeploy previous WAR/EAR.':'See delivery-model specific rollback runbook.'}
 test_plan:         ${rel.gates.filter(g=>g.status==='passed').map(g=>GATE_DEFS[g.id]?.name||g.id).join(', ')||'Gates in progress'}`;
 
   if(confEl) confEl.textContent =
