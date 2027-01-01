@@ -321,7 +321,6 @@ body.light-mode .rag-r{background:#b91c1c;}
   .kpi-strip{grid-template-columns:repeat(2,1fr);}
   .form-grid{grid-template-columns:1fr;}
   .form-grid-3{grid-template-columns:1fr 1fr;}
-  .releases-table th:nth-child(n+4),.releases-table td:nth-child(n+4){display:none;}
   .dora-grid{grid-template-columns:repeat(2,1fr);}
 }
 
@@ -764,6 +763,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .tref-add,.tref-add-row{flex-wrap:wrap;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
   .tab-pane select,.tab-pane input,.tab-pane textarea{max-width:100%;}
   .tab-pane table{display:block;max-width:100%;overflow-x:auto;}
+  /* each release becomes a card, so its gate, readiness and buttons are all in reach */
+  .releases-table thead{display:none;}
+  .releases-table tbody,.releases-table tr{display:block;}
+  .releases-table tr{padding:12px;border-bottom:1px solid var(--border);}
+  .releases-table tr:last-child{border-bottom:none;}
+  .releases-table td{display:inline-block;border:none;padding:4px 6px;max-width:100%;}
+  .releases-table td:first-child,.releases-table td:nth-child(6),.releases-table td:nth-child(7){display:block;}
+  .modal table{display:block;max-width:100%;overflow-x:auto;}
   .risk-row,.runbook-step,.component-row,.comms-entry{max-width:100%;overflow-x:auto;}
 }
 
