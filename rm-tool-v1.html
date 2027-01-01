@@ -748,6 +748,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .welcome-skip{font-size:11px;color:var(--text3);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:var(--sans);}
 .welcome-skip:hover{color:var(--text2);}
 @media(max-width:500px){.welcome-choice-grid{grid-template-columns:1fr;}}
+/* Phones: nothing may be wider than the screen */
+@media(max-width:768px){
+  .header{height:auto;position:static;flex-wrap:wrap;padding:10px 12px;gap:8px;}
+  .header-right{flex-wrap:wrap;gap:6px;}
+  .nav-bar{top:0;}
+  .two-col,.two-col-wide{grid-template-columns:minmax(0,1fr);}
+  .two-col>*,.two-col-wide>*,.form-grid>*,.form-grid-3>*,.framework-grid>*{min-width:0;}
+  .pir-signoff-grid{grid-template-columns:minmax(0,1fr);}
+  .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr));}
+  .section-header>*,.form-row,.card-header{flex-wrap:wrap;max-width:100%;}
+  .tref-add,.tref-add-row{flex-wrap:wrap;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .tab-pane select,.tab-pane input,.tab-pane textarea{max-width:100%;}
+  .tab-pane table{display:block;max-width:100%;overflow-x:auto;}
+  .risk-row,.runbook-step,.component-row,.comms-entry{max-width:100%;overflow-x:auto;}
+}
 
 /* ── ONBOARDING TOUR ── */
 .ob-overlay{position:fixed;inset:0;z-index:998;pointer-events:none;}
@@ -919,7 +934,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   </button>
   <button class="nav-tab" onclick="switchTab('pir')" id="tab-btn-pir">
     <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-    <span id="pirNavLabel">PIR</span><span class="reg-nav-dot" id="refNavDot"></span>
+    <span id="pirNavLabel">PIR</span>
   </button>
 </nav>
 
@@ -982,7 +997,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div style="display:flex;flex-direction:column;gap:6px;">
       <button class="btn btn-secondary btn-sm" onclick="openModal('hypercareModal')">View details</button>
       <button class="btn btn-secondary btn-sm" onclick="openITSMFromHypercare()" title="Open ITSM Workflow Intelligence with release context pre-filled" style="border-color:rgba(59,130,246,0.4);color:#93c5fd;">🔔 Log incident</button>
-      <button class="btn btn-primary btn-sm" onclick="endHypercare()">✓ All Clear</button>
+      <button class="btn btn-primary btn-sm" onclick="endHypercare(true)">✓ All Clear</button>
     </div>
   </div>
 
@@ -1003,15 +1018,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <!-- Active Releases Table -->
     <div>
       <div class="card-header">
-        <span class="card-title">Active Releases</span>
+        <span class="card-title">Releases</span>
         <div style="display:flex;gap:8px;">
-          <select id="filterStatus" style="width:auto;font-size:11px;padding:4px 8px;" onchange="renderDashboard()">
+          <select id="filterStatus" style="width:auto;font-size:11px;padding:4px 8px;" onchange="renderDashboardTable()">
             <option value="">All statuses</option>
             <option value="planning">Planning</option>
             <option value="in-progress">In Progress</option>
             <option value="go">GO</option>
             <option value="no-go">NO-GO</option>
             <option value="hypercare">Hypercare</option>
+            <option value="closed">Closed</option>
           </select>
         </div>
       </div>
@@ -2312,6 +2328,11 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
         <span class="changelog-ver-current">Current</span>
       </div>
       <div class="changelog-section-title">Content review (December 2026)</div>
+      <div class="changelog-item">Dates and times: every suggested date, "today" check and displayed time now uses your local clock, not UTC</div>
+      <div class="changelog-item">Go/No-Go: risk notes are saved, and choosing GO or NO-GO no longer wipes what you have typed</div>
+      <div class="changelog-item">Hypercare: offered after the production deployment instead of at the GO decision, all five checks are shown and a finished window waits for a person's all clear</div>
+      <div class="changelog-item">Reports: a failed gate is never reported as complete, and the recorded decision is shown instead of an automatic GO</div>
+      <div class="changelog-item">Gates: every sign-off needs a name and a date, and a waiver or a failure needs a reason</div>
       <div class="changelog-item">ITIL: ITIL 4 is no longer described as the current edition. ITIL (Version 5) was released in early 2026; definitions in this tool remain ITIL 4</div>
       <div class="changelog-item">DORA metrics: performance levels corrected to the published 2024 clusters everywhere they appear</div>
       <div class="changelog-item">FCA: new operational incident and third party reporting rules (PS26/2), which apply from 18 March 2027, are flagged</div>
@@ -3404,7 +3425,7 @@ function switchTab(name){
   document.getElementById('tab-'+name).classList.add('active');
   document.getElementById('tab-btn-'+name).classList.add('active');
   if(name==='dashboard') refreshDashboard();
-  if(name==='planner'){ window._pendingScopeItems=window._pendingScopeItems||[]; window._pendingRisks=window._pendingRisks||[]; window._pendingRunbook=window._pendingRunbook||[]; _pendingDeps=[]; _gtPendingRefs=[]; initScopeUI(); renderPlannerDMGrid(); populateDepsDropdown(); renderPlannerRisks(); renderPlannerRunbook(); }
+  if(name==='planner'){ window._pendingScopeItems=window._pendingScopeItems||[]; window._pendingRisks=window._pendingRisks||[]; window._pendingRunbook=window._pendingRunbook||[]; initScopeUI(); renderPlannerDMGrid(); populateDepsDropdown(); renderPlannerLists(); }
   if(name==='calendar'){ renderCalendar(); renderBlackoutList(); }
   if(name==='gates') populateReleaseDropdown('gates-release-select');
   if(name==='defects'){ populateReleaseDropdown('filter-defect-release'); populateReleaseDropdown('def-release'); renderDefects(); }
@@ -3607,7 +3628,7 @@ function getGatesForRelease(rel){
 const DM_GUIDANCE = {
   cloud: { label:'Cloud', icon:'☁️', notes:'CI/CD pipeline promotion; infrastructure-as-code diff review required; blue-green or canary deployment recommended; review cloud cost impact before go-live.' },
   api: { label:'API / Microservices', icon:'⚡', notes:'Contract testing (consumer-driven) required before SIT; backward-compatibility check for breaking changes; versioning strategy confirmed; API gateway config reviewed.' },
-  mobile: { label:'Mobile (iOS / Android)', icon:'📱', notes:'App store review lead time: Apple ~1–3 days, Google ~1–3 days — factor into target date. Phased rollout (1%→10%→100%) recommended. TestFlight / Firebase App Distribution for UAT. Rollback = previous store version.' },
+  mobile: { label:'Mobile (iOS / Android)', icon:'📱', notes:'App store review lead time: Apple says it typically reviews at least 50% of submissions within 24 hours and 90% within 48 hours; Google Play says some reviews can take up to 7 days or longer. Factor this into the target date. Phased rollout (1%→10%→100%) recommended. TestFlight / Firebase App Distribution for UAT. Rollback: pause the rollout and ship a fixed build, as installed apps cannot be rolled back from the store.' },
   desktop: { label:'Desktop (Windows / Mac)', icon:'🖥️', notes:'Installer packaging tested on target OS versions; auto-update mechanism verified; Windows: MSI/MSIX signing required; Mac: notarisation required; silent install tested for enterprise deployment.' },
   legacy: { label:'Legacy / JSP / Mainframe', icon:'🏛️', notes:'Extended regression suite required; manual deployment scripts reviewed by 2nd approver; change freeze windows typically longer; rollback requires database snapshot pre-deployment; specialist sign-off essential.' },
   di2: { label:'DI2 (Desktop Integration)', icon:'🔗', notes:'Desktop integration layer compatibility tested across target OS matrix; Citrix / terminal server config reviewed; credential store dependencies checked; end-to-end workflow test mandatory.' },
@@ -3683,8 +3704,10 @@ function onTypeChange(){
 function saveRelease(){
   const name = document.getElementById('rel-name').value.trim();
   if(!name){ alert('Please enter a release name.'); return; }
-  const type = document.getElementById('rel-type').value||'minor';
+  const typePicked = document.getElementById('rel-type').value, type = typePicked||'minor';
   const date = document.getElementById('rel-date').value;
+  const fs = document.getElementById('rel-freeze-start').value, fe = document.getElementById('rel-freeze-end').value;
+  if((fs||fe) && (!fs||!fe||fe<fs)){ alert('The change freeze needs a start date and an end date, with the end on or after the start.'); return; }
   const rm   = document.getElementById('rel-rm').value.trim();
   const s    = STATE.settings;
 
@@ -3722,6 +3745,7 @@ function saveRelease(){
     risks:        [...(window._pendingRisks||[])],
     runbook:      [...(window._pendingRunbook||[])],
     dependencies: [...(_pendingDeps||[])],
+    customFields: getCustomFields('rel-custom-fields'),
     commsLog:     [],
     pir: { completedBy:'', completedDate:'', role:'', raisedBy:'', summary:'', customerImpact:'', techDebt:'', improvements:[], signedOff:false },
     retro: { wentWell:[], didntWork:[], actions:[] },
@@ -3735,9 +3759,10 @@ function saveRelease(){
   window._pendingRisks  = [];
   window._pendingRunbook = [];
   _pendingDeps = [];
+  _gtPendingRefs = [];
   clearPlannerForm();
   updateBadges();
-  alert(`Release "${name}" saved. Switch to Dashboard or Quality Gates to continue.`);
+  alert(`Release "${name}" saved${typePicked?'':' as Minor, because no type was chosen'}. Switch to Dashboard or Quality Gates to continue.`);
   switchTab('dashboard');
 }
 
@@ -3747,6 +3772,11 @@ function clearPlannerForm(){
   document.querySelectorAll('.dm-btn').forEach(b=>b.classList.remove('active'));
   STATE.selectedDMs=[];
   plannerComponents=[];
+  ['env-dev','env-sit','env-uat','env-preprod','env-prod'].forEach(id=>{ const el=document.getElementById(id); if(el) el.checked=el.defaultChecked; });
+  const cf=document.getElementById('rel-custom-fields'); if(cf) cf.innerHTML='';
+  cancelScopeItem();
+  const rf=document.getElementById('risk-add-form'); if(rf) rf.style.display='none';
+  renderPlannerLists();
   renderPlannerComponents();
   renderDMGuidance();
   const w = document.getElementById('emergency-warn');
@@ -3767,21 +3797,19 @@ function refreshDashboard(){
   kpiBlk.className = 'kpi-val ' + (blockers.length>0?'red':'green');
 
   // Upcoming gates (next 14 days)
-  const now = Date.now();
-  const in14 = now + 14*24*60*60*1000;
+  const today = localToday(), in14 = todayPlus(14);
   let upcomingCount = 0;
   const upcomingList = [];
   STATE.releases.forEach(r=>{
-    if(!r.targetDate) return;
-    const td = new Date(r.targetDate).getTime();
-    if(td>=now && td<=in14){
-      upcomingCount++;
-      const nextGate = r.gates.find(g=>g.status==='not-started'||g.status==='pending');
-      if(nextGate) upcomingList.push({ date:r.targetDate, gate: GATE_DEFS[nextGate.id]?.name||nextGate.id, release: r.name });
+    if(!r.targetDate || r.status==='closed') return;
+    if(r.targetDate>=today && r.targetDate<=in14){
+      const nextGate = nextOpenGate(r);
+      if(nextGate){ upcomingCount++; upcomingList.push({ date:r.targetDate, gate: gateLabel(nextGate), release: r.name }); }
     }
   });
   document.getElementById('kpi-gates-due').textContent = upcomingCount;
 
+  upcomingList.sort((a,b)=>a.date.localeCompare(b.date));
   const ugEl = document.getElementById('upcomingGates');
   ugEl.innerHTML = upcomingList.length
     ? upcomingList.slice(0,5).map(u=>`<div class="upcoming-gate-row"><span class="upcoming-gate-date">${fmtDate(u.date)}</span><span class="upcoming-gate-name">${u.gate}</span><span class="upcoming-gate-release">${escHtml(u.release)}</span></div>`).join('')
@@ -3800,20 +3828,24 @@ function refreshDashboard(){
   updateBadges();
 }
 
+/** The first gate that is neither passed nor waived. A failed gate is still open: it has to be run again or waived. */
+function nextOpenGate(rel){ return rel.gates.find(g=>g.status!=='passed'&&g.status!=='waived'); }
+function gateLabel(g){ return ((GATE_DEFS[g.id]||{}).name||g.id)+(g.status==='failed'?' — FAILED':''); }
+
 function renderDashboardTable(){
   const filter = document.getElementById('filterStatus').value;
   let releases = STATE.releases.filter(r=> !filter || r.status===filter);
   const tbody = document.getElementById('releasesTableBody');
   if(!releases.length){
-    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">🚀</div><div class="empty-state-title">No releases yet</div><div class="empty-state-sub">Create your first release to get started.</div></div></td></tr>`;
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="empty-state-icon">🚀</div><div class="empty-state-title">${filter?'No releases with this status':'No releases yet'}</div><div class="empty-state-sub">${filter?'Choose All statuses to see the rest.':'Create your first release to get started.'}</div></div></td></tr>`;
     return;
   }
   tbody.innerHTML = releases.map(r=>{
     const gatesDone  = r.gates.filter(g=>g.status==='passed'||g.status==='waived').length;
     const gatesTotal = r.gates.length;
-    const nextGate   = r.gates.find(g=>g.status==='not-started')||r.gates.find(g=>g.status==='pending');
-    const gateName   = nextGate ? (GATE_DEFS[nextGate.id]?.name||nextGate.id) : 'All complete';
-    const gateClass  = nextGate ? 'gate-pending' : 'gate-passed';
+    const nextGate   = nextOpenGate(r);
+    const gateName   = nextGate ? gateLabel(nextGate) : 'All complete';
+    const gateClass  = nextGate ? (nextGate.status==='failed'?'gate-failed':'gate-pending') : 'gate-passed';
     const dms = (r.deliveryModels||[]).slice(0,2).map(dm=>`<span class="badge badge-${dm}">${dm.toUpperCase()}</span>`).join(' ');
     return `<tr>
       <td><div class="release-name">${escHtml(r.name)}<small>${escHtml(r.rm||'')}</small></div></td>
@@ -3828,6 +3860,7 @@ function renderDashboardTable(){
         <button class="btn btn-primary btn-xs" onclick="openGNGWizard('${r.id}')" title="Go/No-Go Wizard">🚦</button>
         <button class="btn btn-secondary btn-xs" onclick="editReleaseRag('${r.id}')">RAG</button>
         <button class="btn btn-secondary btn-xs" onclick="setStatusAndGo('${r.id}')">Status</button>
+        ${r.status==='go'||r.status==='hypercare'?`<button class="btn btn-secondary btn-xs" data-rollback="${r.id}" title="Rollback triggers and approach">Rollback</button>`:''}
         <button class="btn btn-danger btn-xs" onclick="deleteRelease('${r.id}')">✕</button>
       </div></td>
     </tr>`;
@@ -3840,7 +3873,13 @@ function ragBadge(rag){
   return `<span class="rag ${cls}"><span class="rag-dot"></span>${lbl}</span>`;
 }
 
-function fmtDate(d){ if(!d) return '—'; const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtDate(d, empty){ if(!d) return empty||'—'; const s=String(d), dt=new Date(s.length>10?s:s+'T00:00:00'); return isNaN(dt)?s:dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+/** The clock on the user's wall, in the shape date and time boxes need. toISOString() alone is UTC: an hour out in a British summer, a day out further afield. */
+function localISO(d){ d=d||new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString(); }
+function localToday(){ return localISO().slice(0,10); }
+function localNow(){ return localISO().slice(0,16); }
+/** Show a saved time in local time. Values typed into a box are already local; saved UTC stamps end in Z. */
+function localStamp(v, len){ v=String(v||''); if(/Z$/.test(v)&&!isNaN(Date.parse(v))) v=localISO(new Date(v)); return v.replace('T',' ').slice(0,len||16); }
 
 function editReleaseRag(id){
   const r = STATE.releases.find(x=>x.id===id);
@@ -3860,13 +3899,15 @@ function setStatusAndGo(id){
   r.status = statuses[(cur+1)%statuses.length];
   r.updated = new Date().toISOString();
   persistState();
-  renderDashboardTable();
+  refreshDashboard();
+  if(r.status==='hypercare') offerHypercare(id);
 }
 
 function deleteRelease(id){
   if(!confirm('Delete this release? This cannot be undone.')) return;
   STATE.releases = STATE.releases.filter(r=>r.id!==id);
   STATE.defects  = STATE.defects.filter(d=>d.releaseId!==id);
+  stopHypercareFor(id);
   persistState();
   refreshDashboard();
 }
@@ -3874,7 +3915,7 @@ function deleteRelease(id){
 function updateBadges(){
   const blockers = STATE.defects.filter(d=>isUnresolvedBlocker(d)).length;
   document.getElementById('badge-defects').textContent = blockers;
-  const pendingGates = STATE.releases.reduce((n,r)=>n+r.gates.filter(g=>g.status==='not-started').length, 0);
+  const pendingGates = STATE.releases.filter(r=>r.status!=='closed').reduce((n,r)=>n+r.gates.filter(g=>g.status!=='passed'&&g.status!=='waived').length, 0);
   document.getElementById('badge-gates').textContent = pendingGates;
 }
 
@@ -3901,7 +3942,7 @@ function renderGates(){
   if(!rel){ el.innerHTML='<div class="empty-state">Release not found.</div>'; return; }
 
   let html = `<div class="hint-banner hint-info" style="margin-bottom:16px;">
-    <strong>${escHtml(rel.name)}</strong> · ${rel.type.toUpperCase()} · Target: ${fmtDate(rel.targetDate)||'TBD'} ·
+    <strong>${escHtml(rel.name)}</strong> · ${rel.type.toUpperCase()} · Target: ${fmtDate(rel.targetDate,'TBD')} ·
     Gates: ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length}/${rel.gates.length} complete
   </div>`;
 
@@ -3958,7 +3999,7 @@ function renderGates(){
         </div>
       </div>
       <div class="gate-panel-body" id="gp-${rid}-${gate.id}">
-        ${gate.status==='passed'?`<div class="hint-banner hint-info" style="margin-bottom:10px;font-size:11px;">✓ Signed off by <strong>${escHtml(gate.signedBy||'—')}</strong> on ${escHtml(gate.signDate||'—')}. ${gate.notes?'Notes: '+escHtml(gate.notes):''}</div>`:''}
+        ${gate.status==='passed'||gate.status==='waived'||gate.status==='failed'?`<div class="hint-banner hint-${gate.status==='passed'?'info':gate.status==='waived'?'warn':'danger'}" style="margin-bottom:10px;font-size:11px;">${gate.status==='passed'?'✓ Signed off':gate.status==='waived'?'~ Waived':'✗ Recorded as failed'} by <strong>${escHtml(gate.signedBy||'—')}</strong> on ${escHtml(fmtDate(gate.signDate))}. ${gate.notes?'Notes: '+escHtml(gate.notes):''}</div>`:''}
         ${dmNotes?`<div style="margin-bottom:10px;">${dmNotes}</div>`:''}
         <div class="two-col" style="gap:12px;margin-bottom:12px;">
           <div>
@@ -4007,7 +4048,7 @@ function openGateSignOff(rid, gid){
   document.getElementById('gso-release-id').value = rid;
   document.getElementById('gso-gate-id').value = gid;
   document.getElementById('gso-title').textContent = 'Sign-Off: '+(GATE_DEFS[gid]?.name||gid);
-  document.getElementById('gso-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('gso-date').value = localToday();
   document.getElementById('gso-name').value='';
   document.getElementById('gso-notes').value='';
   document.getElementById('gso-outcome').value='passed';
@@ -4020,21 +4061,29 @@ function saveGateSignOff(){
   const rel  = STATE.releases.find(r=>r.id===rid);
   const gate = rel?.gates.find(g=>g.id===gid);
   if(!gate) return;
-  gate.signedBy = document.getElementById('gso-name').value;
-  gate.signDate = document.getElementById('gso-date').value;
-  gate.notes    = document.getElementById('gso-notes').value;
-  gate.status   = document.getElementById('gso-outcome').value;
+  const by = document.getElementById('gso-name').value.trim(), on = document.getElementById('gso-date').value;
+  const notes = document.getElementById('gso-notes').value.trim(), outcome = document.getElementById('gso-outcome').value;
+  if(!by || !on){ showToast('Please enter who signed this off and the date.','warn',3000); return; }
+  if(outcome!=='passed' && !notes){ showToast(outcome==='waived'?'Please record why this gate is waived and who accepted the risk.':'Please record why this gate failed.','warn',3500); return; }
+  const def = GATE_DEFS[gid]||{}, total = (def.entryCriteria||[]).length+(def.exitCriteria||[]).length, ticked = (gate.checklist?.entry||[]).length+(gate.checklist?.exit||[]).length;
+  if(outcome==='passed' && ticked<total && !confirm(`${total-ticked} of ${total} criteria are not ticked for this gate. Record it as passed anyway?`)) return;
+  gate.signedBy = by;
+  gate.signDate = on;
+  gate.notes    = notes;
+  gate.status   = outcome;
   rel.updated   = new Date().toISOString();
   persistState();
   closeModal('gateSignOffModal');
   renderGates();
   updateBadges();
+  if(gid==='deploy' && outcome==='passed') offerHypercare(rid);
 }
 
 function resetGate(rid, gid){
   const rel  = STATE.releases.find(r=>r.id===rid);
   const gate = rel?.gates.find(g=>g.id===gid);
   if(!gate) return;
+  if(!confirm('Reset this gate? Its sign-off, notes and ticked criteria are removed.')) return;
   gate.status='not-started'; gate.signedBy=''; gate.signDate=''; gate.notes=''; gate.checklist={entry:[],exit:[]};
   rel.updated = new Date().toISOString();
   persistState();
@@ -4079,10 +4128,14 @@ function saveDefect(){
     const el = document.getElementById(id); if(el) el.value = '';
   });
   const cs = document.getElementById('def-comp-select'); if(cs) cs.value = '';
+  // back to the form's own defaults, so the last defect's severity and class are not inherited (the release stays chosen)
+  ['def-type','def-sev','def-priority','def-source','def-dm','def-class','def-env'].forEach(id => { const el = document.getElementById(id); if(el) el.selectedIndex = Math.max(0, [...el.options].findIndex(o => o.defaultSelected)); });
+  document.getElementById('def-ai-hint')?.classList.remove('show');
   renderDefects();
   updateBadges();
   syncBlockerKPI();
-  showToast(`Defect "${title}" logged.`, 'success', 2500);
+  if(def.releaseId) showToast(`Defect "${title}" logged.`, 'success', 2500);
+  else showToast(`Defect "${title}" logged without a release, so it does not count towards any release's readiness.`, 'warn', 6000);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -4137,7 +4190,7 @@ function isBlockerClosedByDecision(d){ return !!d && d.classification === 'block
 function isBlockerAwaitingConfirmation(d){ return !!d && d.classification === 'blocker' && defectStatusKey(d) === 'fixed_unverified'; }
 function isAcceptedReviewOverdue(d, todayIso){
   if(!d || defectStatusKey(d) !== 'accepted' || !d.decision || !/^\d{4}-\d{2}-\d{2}$/.test(d.decision.reviewBy || '')) return false;
-  return d.decision.reviewBy < (todayIso || new Date().toISOString().slice(0,10));
+  return d.decision.reviewBy < (todayIso || localToday());
 }
 function validateDefectStatusChange(d, to, f){
   if(!Object.prototype.hasOwnProperty.call(DEFECT_STATUS_DEFS, to)) return ['Unknown status.'];
@@ -4192,7 +4245,7 @@ function openDefectStatus(id){
   });
   const sel = document.getElementById('ds-status'); sel.innerHTML = opts;
   const hs = Array.isArray(d.statusHistory) ? d.statusHistory : [];
-  document.getElementById('ds-history').innerHTML = hs.length ? hs.slice().reverse().map(h => '<div style="font-size:11px;color:var(--text2);padding:3px 0;border-bottom:1px solid var(--border);">' + escHtml((h.at || '').slice(0,16).replace('T',' ')) + ' · ' + escHtml(DEFECT_STATUS_DEFS[h.to] ? DEFECT_STATUS_DEFS[h.to].label : String(h.to)) + (h.by ? ' · ' + escHtml(h.by) + (h.role ? ' (' + escHtml(h.role) + ')' : '') : '') + (h.ref ? ' · ref ' + escHtml(h.ref) : '') + (h.note ? ' · ' + escHtml(h.note) : '') + '</div>').join('') : '<div style="font-size:11px;color:var(--text3);">No history recorded yet.</div>';
+  document.getElementById('ds-history').innerHTML = hs.length ? hs.slice().reverse().map(h => '<div style="font-size:11px;color:var(--text2);padding:3px 0;border-bottom:1px solid var(--border);">' + escHtml(localStamp(h.at)) + ' · ' + escHtml(DEFECT_STATUS_DEFS[h.to] ? DEFECT_STATUS_DEFS[h.to].label : String(h.to)) + (h.by ? ' · ' + escHtml(h.by) + (h.role ? ' (' + escHtml(h.role) + ')' : '') : '') + (h.ref ? ' · ref ' + escHtml(h.ref) : '') + (h.note ? ' · ' + escHtml(h.note) : '') + '</div>').join('') : '<div style="font-size:11px;color:var(--text3);">No history recorded yet.</div>';
   document.getElementById('ds-error').style.display = 'none';
   renderDefectStatusFields();
   openModal('defectStatusModal');
@@ -4354,7 +4407,7 @@ function renderEnvironments(){
     <div class="env-node">
       <div class="env-node-box ${cls}" onclick="editEnv('${rid}','${env}')">
         <div class="env-node-name">${env}</div>
-        <div class="env-node-ver">${escHtml(e.version||'—')}</div>
+        <div class="env-node-ver" id="env-box-ver-${env}">${escHtml(e.version||'—')}</div>
         <div class="env-node-status ${dot}"></div>
       </div>
     </div>`;
@@ -4377,7 +4430,7 @@ function renderEnvironments(){
         </div>
       </div>
       <div class="form-row" style="margin-bottom:6px;">
-        <input type="text" placeholder="Version / build e.g. 1.4.2-rc3" value="${escHtml(e.version||'')}" style="flex:1;font-size:12px;font-family:var(--mono);" onchange="setEnvVersion('${rid}','${env}',this.value)">
+        <input type="text" id="env-ver-${env}" placeholder="Version / build e.g. 1.4.2-rc3" value="${escHtml(e.version||'')}" style="flex:1;font-size:12px;font-family:var(--mono);" onchange="setEnvVersion('${rid}','${env}',this.value)">
         <button class="btn btn-secondary btn-sm" onclick="promoteEnv('${rid}','${env}')">Promote →</button>
       </div>
       <div style="font-size:11px;color:var(--text3);">
@@ -4398,6 +4451,9 @@ function renderEnvironments(){
   `;
 }
 
+/** Clicking a box in the pipeline takes you to that environment's card. */
+function editEnv(rid, env){ const el=document.getElementById('env-ver-'+env); if(!el) return; el.scrollIntoView({block:'center'}); el.focus(); }
+
 function setEnvHealth(rid, env, health){
   const rel = STATE.releases.find(r=>r.id===rid);
   if(!rel) return;
@@ -4416,21 +4472,25 @@ function setEnvVersion(rid, env, ver){
   rel.environments[env].version = ver;
   rel.updated = new Date().toISOString();
   persistState();
+  const box = document.getElementById('env-box-ver-'+env); if(box) box.textContent = ver||'—';   // not a full redraw: that would swallow a click on Promote
 }
 
 function promoteEnv(rid, env){
-  const by = prompt('Promoted by (name / role):');
-  if(!by) return;
   const rel = STATE.releases.find(r=>r.id===rid);
   if(!rel) return;
+  const hints = getEnvPromotionHint(rel, env).map(h=>'• '+h.replace(/<[^>]+>/g,'').replace('⬡ ',''));
+  if(hints.length && !confirm('Before you promote to '+env+':\n\n'+hints.join('\n\n')+'\n\nPromote anyway?')) return;
+  const by = (prompt('Promoted by (name / role):')||'').trim();
+  if(!by) return;
   if(!rel.environments[env]) rel.environments[env]={};
   rel.environments[env].promoted     = true;
   rel.environments[env].promotedBy   = by;
   rel.environments[env].promotedDate = new Date().toLocaleDateString('en-GB');
-  rel.environments[env].health       = 'healthy';
+  if(!['warning','blocked'].includes(rel.environments[env].health)) rel.environments[env].health = 'healthy';   // never overwrite a problem someone has recorded
   rel.updated = new Date().toISOString();
   persistState();
   renderEnvironments();
+  if(env==='PROD') offerHypercare(rid);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -4458,13 +4518,29 @@ function setAudience(aud){
 
 function setReportDate(){
   const el = document.getElementById('report-date');
-  if(!el.value) el.value = new Date().toISOString().split('T')[0];
+  if(!el.value || el.value===el.dataset.auto) el.value = el.dataset.auto = localToday();   // keep up with the day if the page stays open, but never replace a date the user chose
+}
+
+/** Once a release is live or closed its GO has been used, so an expiry or later change no longer matters. */
+function decisionIsSpent(rel){ return rel.gngDecision?.decision==='go' && ['hypercare','closed'].includes(rel.status); }
+/** Does this defect still ship with the release? Fixed and dismissed ones do not. */
+function defectStillApplies(d){ return !['resolved_confirmed','duplicate','cannot_reproduce','not_a_defect'].includes(defectStatusKey(d)); }
+/** The recorded decision if there is one, otherwise where the release stands on gates and blockers. It never says GO while work before Go/No-Go is unfinished. */
+function reportDecisionLine(rel, blockers){
+  const failed = rel.gates.filter(g=>g.status==='failed').length, gi = rel.gates.findIndex(g=>g.id==='gng');
+  const before = rel.gates.slice(0, gi<0?rel.gates.length:gi).filter(g=>g.status!=='passed'&&g.status!=='waived').length;
+  const stop = [blockers.length?blockers.length+' open blocker(s)':'', failed?failed+' failed gate(s)':''].filter(Boolean).join(' and ');
+  const now = stop ? 'NO-GO — resolve '+stop+' before go-live' : before ? 'NOT READY — '+before+' gate(s) before Go/No-Go still to complete' : 'READY FOR GO/NO-GO — gates before the decision are passed or waived and no blockers are open';
+  const d = rel.gngDecision;
+  if(!d) return 'RECOMMENDATION: '+now;
+  return 'DECISION: '+(d.decision==='go'?'GO':'NO-GO')+' recorded by '+d.decidedBy+' on '+fmtDate(localStamp(d.decidedAt,10))+(d.rationale?' — '+d.rationale:'')
+    +(!decisionIsSpent(rel)&&decisionDrift(rel).outOfDate?'\nThis decision may be out of date: see what changed in the decision record.':'')+(stop?'\nCURRENT POSITION: '+now:'');
 }
 
 function generateReport(){
   const rid  = document.getElementById('report-release-select').value;
   const aud  = STATE.currentAudience;
-  const date = document.getElementById('report-date')?.value || new Date().toISOString().split('T')[0];
+  const date = document.getElementById('report-date')?.value || localToday();
   const ctx  = document.getElementById('report-context')?.value||'';
   const el   = document.getElementById('report-output');
 
@@ -4474,12 +4550,15 @@ function generateReport(){
 
   const blockers   = STATE.defects.filter(d=>d.releaseId===rid && isUnresolvedBlocker(d));
   const closedBlk  = STATE.defects.filter(d=>d.releaseId===rid && isBlockerClosedByDecision(d));   // R-1: blockers closed by a recorded decision - always shown, never hidden
-  const deferred   = STATE.defects.filter(d=>d.releaseId===rid && d.classification==='deferred');
+  const deferred   = STATE.defects.filter(d=>d.releaseId===rid && d.classification==='deferred' && defectStillApplies(d));
+  const approved   = deferred.filter(defectHasDecision).length;
+  const known      = STATE.defects.filter(d=>d.releaseId===rid && defectStillApplies(d) && (d.classification==='known' || (isBlockerClosedByDecision(d) && ['accepted','deferred','wont_fix'].includes(defectStatusKey(d)))));
   const gatesDone  = rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length;
   const gatesTotal = rel.gates.length;
-  const nextGate   = rel.gates.find(g=>g.status==='not-started');
+  const nextGate   = nextOpenGate(rel);
   const org        = STATE.settings.org||'[Organisation]';
-  const ragLabel   = rel.rag==='green'?'GREEN — On Track':rel.rag==='amber'?'AMBER — At Risk':'RED — Blocked';
+  const trouble    = [blockers.length?blockers.length+' open blocker(s)':'', rel.gates.some(g=>g.status==='failed')?'a failed gate':''].filter(Boolean).join(' and ');
+  const ragLabel   = rel.status==='closed'?'CLOSED':rel.rag==='green'?(trouble?'GREEN as set by hand, but there is '+trouble:'GREEN — On Track'):rel.rag==='amber'?'AMBER — At Risk':'RED — Blocked';
 
   let out = '';
 
@@ -4490,21 +4569,21 @@ ${'─'.repeat(50)}
 
 Release:        ${rel.name}
 Type:           ${rel.type.toUpperCase()}
-Target Date:    ${fmtDate(rel.targetDate)||'TBD'}
+Target Date:    ${fmtDate(rel.targetDate,'TBD')}
 Release Manager:${rel.rm||'—'}
 
 STATUS: ${ragLabel}
 
 GATE PROGRESS: ${gatesDone}/${gatesTotal} gates complete
-Next Gate: ${nextGate ? (GATE_DEFS[nextGate.id]?.name||nextGate.id) : 'All gates complete'}
+Next Gate: ${nextGate ? gateLabel(nextGate) : 'All gates complete'}
 
-RELEASE BLOCKERS: ${blockers.length===0?'None — cleared for go-live':blockers.length+' open (see detail below)'}
+RELEASE BLOCKERS: ${blockers.length===0?'None open':blockers.length+' open (see detail below)'}
 ${blockers.map(d=>'  ✕ ['+d.severity.toUpperCase()+'] '+d.title+(d.ticket?' ('+d.ticket+')':'')+' — '+defectStatusLine(d)).join('\n')}
 ${closedBlk.length?'\nBLOCKERS CLOSED BY A RECORDED DECISION: '+closedBlk.length+' (not counted as open; the decision-maker is named)\n'+closedBlk.map(d=>'  ◇ ['+d.severity.toUpperCase()+'] '+d.title+(d.ticket?' ('+d.ticket+')':'')+' — '+defectStatusLine(d)).join('\n'):''}
 
-DEFERRED ITEMS: ${deferred.length} (approved, risk accepted)
+DEFERRED ITEMS: ${deferred.length}${deferred.length?' ('+approved+' with a recorded approval, '+(deferred.length-approved)+' without)':''}
 
-RECOMMENDATION: ${blockers.length===0?'GO — subject to final gate sign-offs':'NO-GO — resolve '+blockers.length+' blocker(s) before go-live'}
+${reportDecisionLine(rel, blockers)}
 
 DELIVERY MODELS: ${(rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—'}
 ${ctx?'\nCONTEXT:\n'+ctx:''}
@@ -4520,19 +4599,19 @@ ${org} | ${fmtDate(date)}
 ${'─'.repeat(50)}
 
 Release:     ${rel.name}
-Target Date: ${fmtDate(rel.targetDate)||'TBD'}
+Target Date: ${fmtDate(rel.targetDate,'TBD')}
 Status:      ${ragLabel}
 
 CUSTOMER IMPACT SUMMARY
 ${rel.notes||'No customer impact summary provided.'}
 
 KNOWN ISSUES FOR CUSTOMERS
-${blockers.length?blockers.map(d=>'  ⚠ '+d.title+(d.waiver?' — '+d.waiver:'')).join('\n'):'No known issues expected to impact customers.'}
-${deferred.length?'\nDEFERRED (ship with known issues):\n'+deferred.map(d=>'  ℹ '+d.title+(d.waiver?' — Accepted: '+d.waiver:'')).join('\n'):''}
+${blockers.concat(known).map(d=>'  ⚠ '+d.title+(d.waiver?' — '+d.waiver:'')+(d.decision&&d.decision.workaround?' — Workaround: '+d.decision.workaround:'')).join('\n')||'  None recorded.'}
+${deferred.length?'\nDEFERRED (ship with known issues):\n'+deferred.map(d=>'  ℹ '+d.title+(d.waiver?' — '+d.waiver:'')).join('\n'):''}
 
 COMMS TIMELINE
   Pre-release notice:    [TO BE CONFIRMED]
-  Go-live confirmation:  ${fmtDate(rel.targetDate)||'TBD'}
+  Planned go-live:       ${fmtDate(rel.targetDate,'TBD')}
   Hypercare period:      24–72 hours post go-live
 
 ${ctx?'ADDITIONAL CONTEXT:\n'+ctx+'\n':''}
@@ -4548,18 +4627,18 @@ ${'─'.repeat(50)}
 RELEASE:        ${rel.name}
 TYPE:           ${rel.type.toUpperCase()}
 STATUS:         ${rel.status.toUpperCase()} | RAG: ${rel.rag.toUpperCase()}
-TARGET DATE:    ${fmtDate(rel.targetDate)||'TBD'}
+TARGET DATE:    ${fmtDate(rel.targetDate,'TBD')}
 RELEASE MGR:    ${rel.rm||'—'}
 TEAMS:          ${rel.teams||'—'}
 STAKEHOLDERS:   ${rel.stakeholders||'—'}
 FREEZE:         ${rel.freezeStart?fmtDate(rel.freezeStart)+' → '+fmtDate(rel.freezeEnd):'Not set'}
-DELIVERY MODELS:${(rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—'}
+DELIVERY MODELS:${(rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—'}${(rel.customFields||[]).map(f=>'\n'+f.name+': '+(f.value||'—')).join('')}
 
 GATE STATUS (${gatesDone}/${gatesTotal})
 ${rel.gates.map(g=>{
   const def=GATE_DEFS[g.id]||{};
   const icon=g.status==='passed'?'✓':g.status==='waived'?'~':g.status==='failed'?'✗':'○';
-  return `  ${icon} Gate ${def.number||'?'}: ${def.name||g.id} [${g.status.toUpperCase()}]${g.signedBy?' — '+g.signedBy+' ('+g.signDate+')':''}`;
+  return `  ${icon} Gate ${def.number||'?'}: ${def.name||g.id} [${g.status.toUpperCase()}]${g.signedBy?' — '+g.signedBy+' ('+fmtDate(g.signDate)+')':''}`;
 }).join('\n')}
 
 DEFECTS (${STATE.defects.filter(d=>d.releaseId===rid).length} total)
@@ -4583,14 +4662,14 @@ ${'─'.repeat(56)}
 
 RELEASE:         ${rel.name}
 TYPE:            ${rel.type.toUpperCase()} | STATUS: ${rel.status.toUpperCase()}
-TARGET DATE:     ${fmtDate(rel.targetDate)||'—'}
+TARGET DATE:     ${fmtDate(rel.targetDate)}
 RELEASE MANAGER: ${rel.rm||'—'}
 PIR RAISED BY:   ${pir.raisedBy||'—'}
 
 OVERVIEW
 ${pir.summary||'No summary provided.'}
 
-SCOPE (${(rel.scopeItems||[]).length} items)
+SCOPE (${(rel.scopeItems||[]).length} item${(rel.scopeItems||[]).length===1?'':'s'})
 ${(rel.scopeItems||[]).map(s=>`  [${s.status.toUpperCase()}] ${s.title}${s.refs?.length?' — Refs: '+s.refs.map(r=>r.refId).join(', '):''}`).join('\n')||'  No scope items recorded.'}
 
 WHAT WORKED WELL
@@ -4613,11 +4692,11 @@ DEFECT SUMMARY
   Deferred:  ${deferred.length}
 
 GATE SIGN-OFF SUMMARY
-${rel.gates.map(g=>{const d=GATE_DEFS[g.id]||{};const icon=g.status==='passed'?'✓':g.status==='waived'?'~':'○';return`  ${icon} ${d.name||g.id}: ${g.status.toUpperCase()}${g.signedBy?' — '+g.signedBy+(g.signDate?' ('+fmtDate(g.signDate)+')':''):''}`;}).join('\n')}
+${rel.gates.map(g=>{const d=GATE_DEFS[g.id]||{};const icon=g.status==='passed'?'✓':g.status==='waived'?'~':g.status==='failed'?'✗':'○';return`  ${icon} ${d.name||g.id}: ${g.status.toUpperCase()}${g.signedBy?' — '+g.signedBy+(g.signDate?' ('+fmtDate(g.signDate)+')':''):''}`;}).join('\n')}
 
 FORMAL SIGN-OFF
 ${pir.signedOff
-  ? `PIR COMPLETE — Signed off by: ${pir.completedBy||'—'}\nRole: ${pir.role||'—'} | Date: ${fmtDate(pir.completedDate)||'—'}`
+  ? `PIR COMPLETE — Signed off by: ${pir.completedBy||'—'}\nRole: ${pir.role||'—'} | Date: ${fmtDate(pir.completedDate)}`
   : `NOT YET SIGNED OFF — complete in the ${_pirName} tab.`}
 ${ctx?'\nADDITIONAL CONTEXT:\n'+ctx:''}`;
   }
@@ -4627,18 +4706,18 @@ ${ctx?'\nADDITIONAL CONTEXT:\n'+ctx:''}`;
 ${org} | ${fmtDate(date)}
 ${'─'.repeat(50)}
 
-Release: ${rel.name} | Target: ${fmtDate(rel.targetDate)||'TBD'} | Status: ${rel.status.toUpperCase()}
+Release: ${rel.name} | Target: ${fmtDate(rel.targetDate,'TBD')} | Status: ${rel.status.toUpperCase()}
 
 YOUR COMPONENTS
 ${(rel.components||[]).map(c=>`  ${c.name} [${c.dm.toUpperCase()}]`).join('\n')||'  No components listed.'}
 
-CURRENT GATE: ${nextGate?(GATE_DEFS[nextGate.id]?.name||nextGate.id)+' — PENDING':'All gates complete'}
+CURRENT GATE: ${nextGate?gateLabel(nextGate)+(nextGate.status==='failed'?'':' — PENDING'):'All gates complete'}
 
 ACTIONS REQUIRED FROM TEAMS
 ${nextGate ? (GATE_DEFS[nextGate.id]?.entryCriteria||[]).map(c=>'  □ '+c).join('\n') : '  No pending actions.'}
 
 OPEN BLOCKERS FOR YOUR COMPONENT
-${blockers.length?blockers.map(d=>'  ✕ ['+d.severity.toUpperCase()+'] '+d.title+(d.component?' ('+d.component+')':'')).join('\n'):'  None — clear to proceed.'}
+${blockers.length?blockers.map(d=>'  ✕ ['+d.severity.toUpperCase()+'] '+d.title+(d.component?' ('+d.component+')':'')).join('\n'):'  None open.'}
 
 FREEZE WINDOW: ${rel.freezeStart?fmtDate(rel.freezeStart)+' to '+fmtDate(rel.freezeEnd):'Not set'}
 ${ctx?'\nNOTES:\n'+ctx:''}`;
@@ -4882,7 +4961,7 @@ const DM_REF = [
   },
   {
     dm:'mobile', icon:'📱', title:'Mobile (iOS / Android)',
-    notes:`App store review lead time: Apple ~1–3 business days, Google ~1–3 business days — plan target date accordingly. Phased rollout (1%→10%→50%→100%) recommended for major releases. TestFlight / Firebase App Distribution for UAT distribution. Crashlytics / Firebase monitoring active. App signing certificates valid. Minimum OS version compatibility confirmed. Rollback = revert to previous store version (note: iOS users must manually downgrade via TestFlight; Android managed via Play Console rollout pause).`
+    notes:`App store review lead time: Apple says it typically reviews at least 50% of submissions within 24 hours and 90% within 48 hours; Google Play says some reviews can take up to 7 days or longer. Plan the target date accordingly. Phased rollout (1%→10%→50%→100%) recommended for major releases. TestFlight / Firebase App Distribution for UAT distribution. Crashlytics / Firebase monitoring active. App signing certificates valid. Minimum OS version compatibility confirmed. Rollback: pause the phased release (iOS) or halt the staged rollout (Google Play), then ship a fixed build. Installed apps cannot be rolled back from the store.`
   },
   {
     dm:'desktop', icon:'🖥️', title:'Desktop (Windows / Mac)',
@@ -5079,11 +5158,11 @@ let _gtPendingRefs = []; // golden thread refs for current planner session
 function initScopeUI(){
   populateToolDropdown('si-ref-tool', (toolId) => updateTypeDropdownForTool(toolId,'si-ref-type'));
   populateToolDropdown('gt-tool',     (toolId) => updateTypeDropdownForTool(toolId,'gt-type'));
-  _siPendingRefs = [];
-  _gtPendingRefs = [];
-  document.getElementById('si-refs-display').innerHTML = '';
-  document.getElementById('gt-refs-display').innerHTML = '';
+  renderSIPendingRefs();
+  renderGTPendingRefs();
 }
+/** Redraw every planner list from what is waiting to be saved, so leaving the tab and coming back loses nothing and a saved release leaves nothing behind. */
+function renderPlannerLists(){ renderPendingScopeItems(); renderGTPendingRefs(); renderPlannerRisks(); renderPlannerRunbook(); renderPlannerDeps(); }
 
 function addScopeItem(){
   document.getElementById('scope-add-form').style.display='block';
@@ -5443,11 +5522,11 @@ function renderPIRSection(el, rid, rel){
       <div class="retro-grid">
         <div class="retro-col">
           <div class="retro-col-title" style="color:var(--green);">What Worked Well</div>
-          <div>${(rel.retro?.wentWell||[]).map(t=>`<div class="retro-item"><span>${t}</span></div>`).join('')||'<div style="font-size:12px;color:var(--text3);">Add in Retrospective tab.</div>'}</div>
+          <div>${(rel.retro?.wentWell||[]).map(t=>`<div class="retro-item"><span>${escHtml(t)}</span></div>`).join('')||'<div style="font-size:12px;color:var(--text3);">Add in Retrospective tab.</div>'}</div>
         </div>
         <div class="retro-col">
           <div class="retro-col-title" style="color:var(--red);">What Didn't Work</div>
-          <div>${(rel.retro?.didntWork||[]).map(t=>`<div class="retro-item"><span>${t}</span></div>`).join('')||'<div style="font-size:12px;color:var(--text3);">Add in Retrospective tab.</div>'}</div>
+          <div>${(rel.retro?.didntWork||[]).map(t=>`<div class="retro-item"><span>${escHtml(t)}</span></div>`).join('')||'<div style="font-size:12px;color:var(--text3);">Add in Retrospective tab.</div>'}</div>
         </div>
       </div>
     </div>
@@ -5466,7 +5545,7 @@ function renderPIRSection(el, rid, rel){
           <td style="font-size:12px;">${escHtml(d.name||g.id)}</td>
           <td><span class="gate-pill gate-${g.status||'not-started'}">${g.status||'Not Started'}</span></td>
           <td style="font-size:12px;">${escHtml(g.signedBy||'—')}</td>
-          <td style="font-size:12px;font-family:var(--mono);">${g.signDate||'—'}</td>
+          <td style="font-size:12px;font-family:var(--mono);">${fmtDate(g.signDate)}</td>
         </tr>`;}).join('')}</tbody>
       </table>
     </div>
@@ -5491,7 +5570,7 @@ function renderPIRSection(el, rid, rel){
       <div class="form-group" style="margin-top:12px;"><label>PIR Raised By / Requested By</label>
         <input type="text" id="pir-raised" placeholder="Name / role of person who requested or raised this PIR" value="${escHtml(pir.raisedBy||'')}" oninput="savePIRField('${rid}','raisedBy',this.value)">
       </div>
-      ${pir.signedOff ? `<div class="pir-complete-banner"><span style="font-size:18px;">✅</span><div><strong style="color:var(--green);">PIR Complete</strong><br><span style="font-size:12px;color:var(--text2);">Signed off by ${escHtml(pir.completedBy||'—')} (${escHtml(pir.role||'—')}) on ${fmtDate(pir.completedDate)||'—'}</span></div></div>` :
+      ${pir.signedOff ? `<div class="pir-complete-banner"><span style="font-size:18px;">✅</span><div><strong style="color:var(--green);">PIR Complete</strong><br><span style="font-size:12px;color:var(--text2);">Signed off by ${escHtml(pir.completedBy||'—')} (${escHtml(pir.role||'—')}) on ${fmtDate(pir.completedDate)}</span></div></div>` :
       `<button class="btn btn-primary" style="margin-top:12px;" onclick="completePIR('${rid}')">✓ Mark PIR Complete &amp; Sign Off</button>`}
     </div>`;
 }
@@ -5532,14 +5611,16 @@ function completePIR(rid){
   const by   = document.getElementById('pir-by')?.value.trim();
   const role = document.getElementById('pir-role')?.value.trim();
   const date = document.getElementById('pir-date')?.value;
-  if(!by||!date){ showToast(`Please complete Signed By and ${_pirName} Date before signing off.`,'warn',3000); return; }
+  if(!by||!role||!date){ showToast(`Please complete the name, role and ${_pirName} date before signing off.`,'warn',3000); return; }
   rel.pir.completedBy   = by;
   rel.pir.role          = role;
   rel.pir.completedDate = date;
   rel.pir.signedOff     = true;
   rel.status = 'closed';
   rel.updated = new Date().toISOString();
+  stopHypercareFor(rid);
   persistState();
+  updateBadges();
   showToast(`${_pirName} for "${rel.name}" signed off and release closed.`,'success',4000);
   renderPIRTab();
 }
@@ -5561,19 +5642,19 @@ function copyPIR(){
   const pir = rel.pir||{};
   const org = STATE.settings.org||'[Organisation]';
   const text = `${_pirFullName.toUpperCase()} (${_pirName})
-${org} | ${fmtDate(pir.completedDate||new Date().toISOString().split('T')[0])}
+${org} | ${fmtDate(pir.completedDate||localToday())}
 ${'─'.repeat(60)}
 
 RELEASE:         ${rel.name}
 TYPE:            ${rel.type.toUpperCase()}
-TARGET DATE:     ${fmtDate(rel.targetDate)||'—'}
+TARGET DATE:     ${fmtDate(rel.targetDate)}
 RELEASE MANAGER: ${rel.rm||'—'}
 ${_pirName} RAISED BY: ${pir.raisedBy||'—'}
 
 OVERVIEW
 ${pir.summary||'No summary provided.'}
 
-SCOPE SUMMARY (${(rel.scopeItems||[]).length} items)
+SCOPE SUMMARY (${(rel.scopeItems||[]).length} item${(rel.scopeItems||[]).length===1?'':'s'})
 ${(rel.scopeItems||[]).map(s=>`  [${s.status.toUpperCase()}] ${s.title}${s.refs?.length?' ('+s.refs.map(r=>r.refId).join(', ')+')':''}`).join('\n')||'  No scope items recorded.'}
 
 WHAT WORKED WELL
@@ -5596,7 +5677,7 @@ ${rel.gates.map(g=>{const d=GATE_DEFS[g.id]||{};const icon=g.status==='passed'?'
 
 FORMAL SIGN-OFF
 ${pir.signedOff
-  ? `${_pirName} COMPLETE — Signed off by ${pir.completedBy||'—'} (${pir.role||'—'}) on ${fmtDate(pir.completedDate)||'—'}`
+  ? `${_pirName} COMPLETE — Signed off by ${pir.completedBy||'—'} (${pir.role||'—'}) on ${fmtDate(pir.completedDate)}`
   : `${_pirName} NOT YET SIGNED OFF — Complete in the ${_pirName} tab.`}`;
 
   navigator.clipboard.writeText(text).then(()=>showToast(`${_pirName} document copied to clipboard.`,'success',3000));
@@ -6249,7 +6330,7 @@ const RELEASE_AI_RULES = [
   {
     pattern: /\b(mobile|ios|android|app stores?|google play|testflight|iphone|ipad|apk)\b/i,
     level: 'warn',
-    hint: '<strong>Mobile delivery detected.</strong> App store review times: Apple ~1–3 business days, Google ~1–3 business days. Factor this lead time into your target date. A release date of less than 4 days from today is at risk if mobile is in scope.'
+    hint: '<strong>Mobile delivery detected.</strong> App store review times: Apple says it typically reviews at least 50% of submissions within 24 hours and 90% within 48 hours; Google Play says some reviews can take up to 7 days or longer. Factor this into your target date and submit early: a rejection means another review.'
   },
   {
     pattern: /\b(gdpr|personal data|pii|data subjects?|ico|privacy|data protection|dpa|dpia|subject access requests?|consent|date[ -]of[ -]birth|address book|email addresses|special category)\b/i,
@@ -6434,7 +6515,7 @@ function getEnvPromotionHint(rel, env){
   if(idx > 0){
     const prev = path[idx - 1];
     const prevEnv = envs[prev] || {};
-    if(!prevEnv.promoted && env !== 'DEV'){
+    if(!prevEnv.promoted){
       hints.push(`<strong>⬡ ${prev} has not yet been promoted.</strong> Promoting to ${env} before ${prev} is complete skips an environment — this is high risk and should be formally waived with a documented justification.`);
     }
   }
@@ -6446,7 +6527,7 @@ function getEnvPromotionHint(rel, env){
 
   // Freeze window check
   if(rel.freezeStart && rel.freezeEnd){
-    const today = new Date().toISOString().split('T')[0];
+    const today = localToday();
     if(today >= rel.freezeStart && today <= rel.freezeEnd){
       hints.push(`<strong>⬡ Active change freeze:</strong> ${fmtDate(rel.freezeStart)} to ${fmtDate(rel.freezeEnd)}. Promotions during a freeze window require Emergency Change authority.`);
     }
@@ -6470,7 +6551,7 @@ function runDashboardAI(){
   if(!isNaN(cfr) && cfr > 30) warnings.push(`Change Failure Rate of ${cfr}% is above this tool's 30% alert level. Consider pausing high-risk releases pending a process review.`);
 
   // Freeze window alert
-  const today = new Date().toISOString().split('T')[0];
+  const today = localToday();
   STATE.releases.forEach(r => {
     if(r.freezeStart && r.freezeEnd && today >= r.freezeStart && today <= r.freezeEnd){
       warnings.push(`⚠ Change freeze active on "${r.name}" (${fmtDate(r.freezeStart)} – ${fmtDate(r.freezeEnd)}). Only emergency changes permitted.`);
@@ -6500,7 +6581,7 @@ const CONTENT_WARNINGS = [
 ];
 
 function renderContentWarnings(){
-  const today = new Date().toISOString().split('T')[0];
+  const today = localToday();
   const active = CONTENT_WARNINGS.filter(w=> (!w.expires || w.expires > today));
   const el = document.getElementById('contentWarning');
   const txt = document.getElementById('contentWarningText');
@@ -6798,7 +6879,7 @@ function renderAllFreshnessUI(source, data){
 
   // Show active warnings in reg panel if any
   if(data?.content_warnings){
-    const today = new Date().toISOString().split('T')[0];
+    const today = localToday();
     const active = data.content_warnings.filter(w=>!w.expires||w.expires>today);
     const noticeEl = document.getElementById('regPanelNotice');
     const noticeTitleEl = document.getElementById('regPanelNoticeTitle');
@@ -6825,7 +6906,7 @@ function clearContentCache(){
 }
 
 function showContentFileWarnings(warnings){
-  const today = new Date().toISOString().split('T')[0];
+  const today = localToday();
   const active = (warnings||[]).filter(w => !w.expires || w.expires > today);
   if(!active.length) return;
   const el  = document.getElementById('contentWarning');
@@ -7029,11 +7110,11 @@ function applySimulation(){
     showToast(`Release "${applyData.name}" imported from ${scenarioId.toUpperCase()} simulation.`,'success',4000);
   } else if(applyData === 'gate_gng'){
     const rel = STATE.releases[0];
-    if(rel){ const gate=rel.gates.find(g=>g.id==='gng'); if(gate){gate.status='passed';gate.signedBy='CAB Chair — Jane Smith';gate.signDate=new Date().toISOString().split('T')[0];rel.status='go';rel.updated=new Date().toISOString();persistState();} }
+    if(rel){ const gate=rel.gates.find(g=>g.id==='gng'); if(gate){gate.status='passed';gate.signedBy='CAB Chair — Jane Smith';gate.signDate=localToday();rel.status='go';rel.updated=new Date().toISOString();persistState();} }
     showToast('Go/No-Go gate updated from ServiceNow CHG approval.','success',4000);
   } else if(applyData === 'gate_dev'){
     const rel = STATE.releases[0];
-    if(rel){ const gate=rel.gates.find(g=>g.id==='dev-complete'); if(gate){gate.status='passed';gate.signedBy='CI/CD Pipeline (automated)';gate.signDate=new Date().toISOString().split('T')[0];} const env=rel.environments?.DEV||{}; env.version='3.0.0-rc1'; env.health='healthy'; rel.updated=new Date().toISOString(); persistState(); }
+    if(rel){ const gate=rel.gates.find(g=>g.id==='dev-complete'); if(gate){gate.status='passed';gate.signedBy='CI/CD Pipeline (automated)';gate.signDate=localToday();} const env=rel.environments?.DEV||{}; env.version='3.0.0-rc1'; env.health='healthy'; rel.updated=new Date().toISOString(); persistState(); }
     showToast('Dev Complete gate marked passed from CI/CD pipeline event.','success',4000);
   }
 
@@ -7310,7 +7391,7 @@ const SCENARIOS = [
       teams:'Mobile Squad, QA, AppSec',
       stakeholders:'Head of Mobile, Product Manager, AppSec Lead',
       deliveryModels:['mobile'],
-      notes:'Performance improvements (app launch time -40%), crash rate fixes (3 open Crashlytics issues resolved), WCAG 2.1 AA accessibility improvements. Strategy: TestFlight / Firebase App Distribution beta → 5% canary → 25% → 100%. App Store review submitted 3 business days before target date. Rollback = previous store version.',
+      notes:'Performance improvements (app launch time -40%), crash rate fixes (3 open Crashlytics issues resolved), WCAG 2.1 AA accessibility improvements. Strategy: TestFlight / Firebase App Distribution beta → 5% canary → 25% → 100%. App Store review submitted 3 business days before target date. Rollback: pause the rollout and ship a fixed build.',
       components:[{id:'a1',name:'iOS App v2.8.1',dm:'mobile'},{id:'a2',name:'Android App v2.8.1',dm:'mobile'}],
       risks:[
         {id:'r1',description:'App Store review time exceeds 3 business days — target date missed',category:'delivery',owner:'Mobile Lead',likelihood:2,impact:4,score:8,mitigation:'Submitted 5 business days before target. Contingency: phased launch — Android first if iOS delayed.',status:'mitigated'},
@@ -7442,7 +7523,7 @@ const SCENARIOS = [
 function todayPlus(days){
   const d = new Date();
   d.setDate(d.getDate()+days);
-  return d.toISOString().split('T')[0];
+  return localISO(d).slice(0,10);
 }
 
 function renderScenarios(){
@@ -7465,7 +7546,7 @@ function renderScenarios(){
 function loadScenario(id){
   const s = SCENARIOS.find(x=>x.id===id);
   if(!s) return;
-  const d = s.data;
+  const d = JSON.parse(JSON.stringify(s.data));   // a copy: editing the loaded release must not change the scenario
   // Build release object
   const type = d.type;
   const gateKeys = getGatesForRelease({type});
@@ -7769,7 +7850,7 @@ Iteration:    [Your Team]\\[Current Sprint]
 Area Path:    [Your Project]\\Releases
 Assigned To:  ${rel.rm||'[Release Manager]'}
 Target Date:  ${rel.targetDate||'TBD'}
-State:        ${rel.status==='planning'?'New':rel.status==='in-progress'?'Active':'Resolved'}
+State:        ${rel.status==='planning'?'New':rel.status==='closed'?'Closed':'Active'}
 
 Description (paste into ADO Description field):
 ${rel.notes||'No description.'}
@@ -7778,6 +7859,8 @@ Delivery Models: ${dms}
 Components: ${(rel.components||[]).map(c=>c.name).join(' | ')||'—'}
 Gate Progress: ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length} of ${rel.gates.length} complete`;
 }
+
+function runbookLines(rel, types){ return (rel.runbook||[]).filter(s=>types.includes(s.type)&&s.description).map((s,i)=>'\n  '+(i+1)+'. '+s.description+(s.owner?' ('+s.owner+')':'')).join(''); }
 
 function generateSnowOutput(){
   const rid = document.getElementById('int-snow-release')?.value;
@@ -7794,18 +7877,19 @@ risk:              ${rel.type==='major'||rel.type==='emergency'?'High':'Moderate
 impact:            2 - Medium
 assignment_group:  [Your Release Team Group]
 assigned_to:       ${rel.rm||'[Release Manager]'}
-start_date:        ${rel.targetDate||'[TBD]'} 08:00:00
-end_date:          ${rel.targetDate||'[TBD]'} 22:00:00
+start_date:        ${rel.targetDate?rel.targetDate+' [HH:MM:SS]':'[TBD]'}
+end_date:          ${rel.targetDate?rel.targetDate+' [HH:MM:SS]':'[TBD]'}
 cmdb_ci:           [Primary affected CI name]
 category:          Software
 justification:     ${rel.notes?.substring(0,200)||'Release as planned.'}
-implementation_plan: See release runbook and gate sign-offs.
-backout_plan:      ${rel.deliveryModels?.includes('cloud')?'Redeploy previous revision via CI/CD pipeline.':rel.deliveryModels?.includes('legacy')?'Restore pre-deployment DB snapshot; redeploy previous WAR/EAR.':'See delivery-model specific rollback runbook.'}
-test_plan:         ${rel.gates.filter(g=>g.status==='passed').map(g=>GATE_DEFS[g.id]?.name||g.id).join(', ')||'Gates in progress'}`;
+implementation_plan: ${runbookLines(rel,['pre','deploy','verify'])||'[No runbook steps recorded: add them in the Release Planner]'}
+backout_plan:      ${runbookLines(rel,['rollback'])||rel.gngDecision?.rollback||(rel.deliveryModels?.includes('cloud')?'Redeploy previous revision via CI/CD pipeline.':rel.deliveryModels?.includes('legacy')?'Restore pre-deployment DB snapshot; redeploy previous WAR/EAR.':'See delivery-model specific rollback runbook.')}
+test_plan:         ${rel.gates.filter(g=>['sit','uat','preprod'].includes(g.id)).map(g=>(GATE_DEFS[g.id]?.name||g.id)+' ('+g.status.replace('-',' ')+')').join(', ')||'[No test gates in this release type]'}`;
 
+  const defectLines = keep => STATE.defects.filter(d=>d.releaseId===rid&&keep(d)).map(d=>'* ['+d.severity.toUpperCase()+']['+d.classification.toUpperCase()+'] '+d.title+' — '+defectStatusLine(d)+(d.waiver?' — '+d.waiver:'')).join('\n');
   if(confEl) confEl.textContent =
 `= ${rel.name} — Release Notes =
-Status: ${rel.status.toUpperCase()} | RAG: ${rel.rag.toUpperCase()} | Date: ${fmtDate(rel.targetDate)||'TBD'}
+Status: ${rel.status.toUpperCase()} | RAG: ${rel.rag.toUpperCase()} | Date: ${fmtDate(rel.targetDate,'TBD')}
 Release Manager: ${rel.rm||'—'} | Teams: ${rel.teams||'—'}
 
 == Overview ==
@@ -7817,10 +7901,13 @@ Components:
 ${(rel.components||[]).map(c=>'* '+c.name+' ['+c.dm.toUpperCase()+']').join('\n')||'* No components listed'}
 
 == Gate Summary ==
-${rel.gates.map(g=>{ const d=GATE_DEFS[g.id]||{}; const icon=g.status==='passed'?'(/)':g.status==='waived'?'(~)':g.status==='failed'?'(x)':'(?)'; return `${icon} Gate ${d.number||'?'}: ${d.name||g.id} — ${g.status.toUpperCase()}${g.signedBy?' | '+g.signedBy+' '+g.signDate:''}`;}).join('\n')}
+${rel.gates.map(g=>{ const d=GATE_DEFS[g.id]||{}; const icon=g.status==='passed'?'(/)':g.status==='waived'?'(~)':g.status==='failed'?'(x)':'(?)'; return `${icon} Gate ${d.number||'?'}: ${d.name||g.id} — ${g.status.toUpperCase()}${g.signedBy?' | '+g.signedBy+' '+fmtDate(g.signDate):''}`;}).join('\n')}
 
 == Known Issues ==
-${STATE.defects.filter(d=>d.releaseId===rid).length?STATE.defects.filter(d=>d.releaseId===rid).map(d=>'* ['+d.severity.toUpperCase()+']['+d.classification.toUpperCase()+'] '+d.title+' — '+defectStatusLine(d)+(d.waiver?' — '+d.waiver:'')).join('\n'):'None.'}`;
+${defectLines(d=>defectStillApplies(d))||'None.'}
+
+== Fixed or Dismissed ==
+${defectLines(d=>!defectStillApplies(d))||'None.'}`;
 }
 
 function generateCommsOutput(type){
@@ -7833,23 +7920,23 @@ function generateCommsOutput(type){
   let msg='';
   if(msgType==='pre'){
     msg=`📢 *${org} | Release Notice — ${rel.name}*
-Scheduled: *${fmtDate(rel.targetDate)||'TBD'}*
+Scheduled: *${fmtDate(rel.targetDate,'TBD')}*
 Type: ${rel.type.toUpperCase()} | Delivery: ${(rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—'}
 
-*What's changing:* ${rel.notes?.split('.')[0]||'See release notes.'}
-*Impact:* ${rel.type==='emergency'?'Service interruption possible during deployment window.':'Minimal expected impact — monitoring active throughout.'}
+*What's changing:* ${(rel.notes||'').split(/\.\s|\n/)[0].replace(/\.$/,'')||'See release notes.'}
+*Impact:* ${rel.type==='emergency'?'Service interruption possible during deployment window.':'[Describe the expected impact on users]'}
 *Release Manager:* ${rel.rm||'—'} | *Teams:* ${rel.teams||'—'}
 
-Go/No-Go decision: TBC. Updates to follow.`;
+Go/No-Go decision: ${rel.gngDecision?(rel.gngDecision.decision==='go'?'GO':'NO-GO')+', '+fmtDate(localStamp(rel.gngDecision.decidedAt,10)):'TBC'}. Updates to follow.`;
   } else if(msgType==='golive'){
     msg=`✅ *${org} | Go-Live Confirmed — ${rel.name}*
 Deployment completed successfully at: *[TIME]*
-Status: *All systems nominal* | Monitoring: Active
+Status: *[Confirm service health]* | Monitoring: *[Confirm]*
 
-*Gates passed:* ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length}/${rel.gates.length}
-*Open items:* ${STATE.defects.filter(d=>d.releaseId===rid&&isUnresolvedBlocker(d)).length===0?'None — cleared for production.':'See known issues.'}
+*Gates passed or waived:* ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length}/${rel.gates.length}
+*Open items:* ${STATE.defects.filter(d=>d.releaseId===rid&&isUnresolvedBlocker(d)).length===0?'No open release blockers.':'Open release blockers: see known issues.'}
 
-Hypercare period active until: *[TIME+72hr]*
+Hypercare period active until: *${_hypercareData&&_hypercareData.rid===rel.id?localISO(new Date(_hypercareData.endTime)).slice(0,16).replace('T',' '):'[TIME]'}*
 Issues? Contact: ${rel.rm||'[Release Manager]'}`;
   } else {
     msg=`🔴 *${org} | ROLLBACK INITIATED — ${rel.name}*
@@ -8047,12 +8134,15 @@ function renderReadinessRing(score, failedGates){
 let _gngRid = null;
 let _gngStep = 0;
 let _gngDecision = null;
+let _gngDraft = {};   // what has been typed so far, so moving between steps or choosing GO / NO-GO never wipes it
+function captureGNG(){ document.querySelectorAll('#gngWizardBody input[id],#gngWizardBody textarea[id]').forEach(e=>{ _gngDraft[e.id]=e.value; }); }
 const GNG_STEPS = 5;
 
 function openGNGWizard(rid){
   const rel = STATE.releases.find(r=>r.id===rid);
   if(!rel){ showToast('Release not found.','warn',2000); return; }
-  _gngRid = rid; _gngStep = 0; _gngDecision = null;
+  _gngRid = rid; _gngStep = 0; _gngDecision = null; _gngDraft = {};
+  document.getElementById('gngWizardBody').innerHTML = '';
   const ind = document.getElementById('gngStepIndicator');
   ind.innerHTML = Array.from({length:GNG_STEPS},(_,i)=>`<div class="gng-step-dot" id="gng-dot-${i}"></div>`).join('');
   renderGNGStep();
@@ -8062,6 +8152,7 @@ function openGNGWizard(rid){
 function renderGNGStep(){
   const rel = STATE.releases.find(r=>r.id===_gngRid);
   const body = document.getElementById('gngWizardBody');
+  captureGNG();
   const footer = document.getElementById('gngWizardFooter');
   for(let i=0;i<GNG_STEPS;i++){
     const d = document.getElementById(`gng-dot-${i}`);
@@ -8075,7 +8166,7 @@ function renderGNGStep(){
   const steps = [
     {
       title:'Step 1 — Release Overview',
-      content:`<div class="hint-banner hint-info" style="margin-bottom:12px;"><strong>${escHtml(rel.name)}</strong> · ${rel.type.toUpperCase()} · Target: ${fmtDate(rel.targetDate)||'TBD'} · RM: ${escHtml(rel.rm||'—')}</div>
+      content:`<div class="hint-banner hint-info" style="margin-bottom:12px;"><strong>${escHtml(rel.name)}</strong> · ${rel.type.toUpperCase()} · Target: ${fmtDate(rel.targetDate,'TBD')} · RM: ${escHtml(rel.rm||'—')}</div>
       <div class="info-box"><strong>Scope:</strong> ${(rel.scopeItems||[]).filter(s=>s.status==='included').length} items included, ${(rel.scopeItems||[]).filter(s=>s.status==='deferred').length} deferred<br>
       <strong>Delivery models:</strong> ${(rel.deliveryModels||[]).map(d=>escHtml(getDMLabel(d))).join(', ')||'—'}</div>
       <p style="font-size:12px;color:var(--text2);margin-top:8px;">Confirm you are reviewing the correct release and scope before proceeding.</p>`
@@ -8106,7 +8197,7 @@ function renderGNGStep(){
       </div>
       <div class="form-grid">
         <div class="form-group"><label>Decision Made By</label><input type="text" id="gng-decided-by" placeholder="Name / role"></div>
-        <div class="form-group"><label>Decision Date/Time</label><input type="datetime-local" id="gng-decided-at" value="${new Date().toISOString().slice(0,16)}"></div>
+        <div class="form-group"><label>Decision Date/Time</label><input type="datetime-local" id="gng-decided-at" value="${localNow()}"></div>
       </div>
       <div class="form-group"><label>Rationale / Notes</label><textarea id="gng-rationale" rows="3" placeholder="Decision rationale, conditions, next steps…"></textarea></div>
       <div class="form-grid">
@@ -8119,6 +8210,7 @@ function renderGNGStep(){
 
   const s = steps[_gngStep];
   body.innerHTML = `<h3 style="font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text);">${escHtml(s.title)}</h3>${s.content}`;
+  Object.keys(_gngDraft).forEach(id=>{ const e=document.getElementById(id); if(e && body.contains(e)) e.value=_gngDraft[id]; });
   footer.innerHTML = `
     <div style="display:flex;justify-content:space-between;width:100%;">
       <button class="btn btn-secondary" onclick="${_gngStep===0?"closeModal('gngWizardModal')":"_gngStep--;renderGNGStep();"}">${_gngStep===0?'Cancel':'← Back'}</button>
@@ -8137,14 +8229,19 @@ function recordGNGDecision(){
   const by = document.getElementById('gng-decided-by')?.value.trim();
   const at = document.getElementById('gng-decided-at')?.value;
   if(!by){ showToast('Please enter who made the decision.','warn',2500); return; }
+  captureGNG();
+  const until = _gngDraft['gng-expires']||'';
+  if(until && until<=(at||localNow())){ showToast('Valid until must be after the decision time.','warn',3500); return; }
+  const openBlk = STATE.defects.filter(d=>d.releaseId===rel.id&&isUnresolvedBlocker(d)).length, failedG = rel.gates.filter(g=>g.status==='failed').length;
+  if(_gngDecision==='go' && (openBlk||failedG) && !confirm(`This release has ${openBlk} open blocker(s) and ${failedG} failed gate(s). Record ${by}'s GO anyway?`)) return;
   // N1: an earlier decision is kept in a history, never overwritten silently
   if(rel.gngDecision){ rel.gngHistory = rel.gngHistory||[]; rel.gngHistory.push(Object.assign({}, rel.gngDecision, {supersededAt:new Date().toISOString()})); }
   rel.gngDecision = {
     decision: _gngDecision,
     decidedBy: by,
-    decidedAt: at || new Date().toISOString(),
+    decidedAt: at || localNow(),
     rationale: document.getElementById('gng-rationale')?.value||'',
-    riskNotes: document.getElementById('gng-risk-notes')?.value||'',
+    riskNotes: _gngDraft['gng-risk-notes']||'',
     expiresAt: document.getElementById('gng-expires')?.value||'',
     rollback: (document.getElementById('gng-rollback')?.value||'').trim(),
     snapshot: buildDecisionSnapshot(rel),
@@ -8157,7 +8254,9 @@ function recordGNGDecision(){
   closeModal('gngWizardModal');
   refreshDashboard();
   showToast(`${_gngDecision.toUpperCase()} decision recorded for "${rel.name}" by ${by}.`, _gngDecision==='go'?'success':'warn', 5000);
-  if(_gngDecision==='go') setTimeout(()=>confirmStartHypercare(rel.id), 1500);
+  // Hypercare starts after the deployment, not at the decision: it is offered when PROD is promoted or the deployment gate is signed off.
+  const g = rel.gates.find(x=>x.id==='gng');
+  if(g && g.status!=='passed' && g.status!=='waived') setTimeout(()=>showToast('The Go / No-Go gate still needs its sign-off in Quality Gates.','info',6000), 1500);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -8215,9 +8314,10 @@ function decisionDrift(rel, defects, nowMs){
 }
 function decisionBadgeHtml(rel){
   const dr = decisionDrift(rel); if(!dr.recorded) return '';
-  const d = rel.gngDecision, word = d.decision==='go'?'GO':'NO-GO', when = d.decidedAt?String(d.decidedAt).slice(0,10):'';
+  const d = rel.gngDecision, word = d.decision==='go'?'GO':'NO-GO', when = localStamp(d.decidedAt,10);
   let cls = 'color:var(--text3);', txt = word+' recorded'+(d.decidedBy?' by '+escHtml(d.decidedBy):'')+(when?' · '+escHtml(when):'');
-  if(dr.expired){ cls = 'color:var(--red);font-weight:600;'; txt = '⏰ '+word+' decision expired '+escHtml(String(dr.expiresAt).slice(0,10)); }
+  if(decisionIsSpent(rel)){ /* plain record */ }
+  else if(dr.expired){ cls = 'color:var(--red);font-weight:600;'; txt = '⏰ '+word+' decision expired '+escHtml(String(dr.expiresAt).slice(0,10)); }
   else if(dr.outOfDate){ cls = 'color:var(--amber);font-weight:600;'; txt = '⚠ '+word+' may be out of date — see what changed'; }
   return '<div style="margin-top:4px;"><a href="#" onclick="openDecisionRecord(\''+rel.id+'\');return false;" style="font-size:11px;text-decoration:none;'+cls+'" title="Open the decision record">'+txt+'</a></div>';
 }
@@ -8226,15 +8326,15 @@ function openDecisionRecord(rid){
   const d = rel.gngDecision, dr = decisionDrift(rel), word = d.decision==='go'?'GO':'NO-GO';
   const row = (k,v)=>'<tr><td style="color:var(--text3);padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top;">'+k+'</td><td style="padding:3px 0;">'+(v?escHtml(v):'<span style="color:var(--text3);">not recorded</span>')+'</td></tr>';
   let h = '<div style="font-size:13px;margin-bottom:10px;"><strong>'+escHtml(rel.name)+'</strong>: <strong>'+word+'</strong> recorded by '+escHtml(d.decidedBy||'unknown')+'.</div>'+
-    '<table style="font-size:12px;border-collapse:collapse;">'+row('When',d.decidedAt?String(d.decidedAt).replace('T',' ').slice(0,16):'')+row('Rationale',d.rationale)+row('Risk notes',d.riskNotes)+row('Valid until',d.expiresAt?String(d.expiresAt).replace('T',' ').slice(0,16):'')+row('Rollback path',d.rollback)+'</table>';
+    '<table style="font-size:12px;border-collapse:collapse;">'+row('When',localStamp(d.decidedAt))+row('Rationale',d.rationale)+row('Risk notes',d.riskNotes)+row('Valid until',d.expiresAt?String(d.expiresAt).replace('T',' ').slice(0,16):'')+row('Rollback path',d.rollback)+'</table>';
   if(dr.noSnapshot) h += '<div class="hint-banner hint-info" style="margin:10px 0;font-size:12px;">This decision was recorded before changes were tracked, so there is nothing to compare it with. Re-record it, or confirm it still stands, to start tracking.</div>';
   else if(!dr.changes.length) h += '<div class="hint-banner hint-info" style="margin:10px 0;font-size:12px;">Nothing the readiness checks look at has changed since this was recorded.</div>';
   else h += '<div style="font-size:13px;font-weight:600;margin:12px 0 4px;">Since this decision was recorded</div><ul class="why-list">'+dr.changes.map(c=>'<li>'+escHtml(c.text)+(c.effect==='adverse'?' <span style="color:var(--amber);">(worse)</span>':c.effect==='improved'?' <span style="color:var(--green);">(better)</span>':'')+'</li>').join('')+'</ul>';
   if(dr.expired) h += '<div class="hint-banner hint-warn" style="margin:10px 0;font-size:12px;">This decision was only valid until '+escHtml(String(dr.expiresAt).replace('T',' ').slice(0,16))+'.</div>';
   const recs = d.reconfirmations||[];
-  if(recs.length) h += '<div style="font-size:12px;margin-top:10px;color:var(--text2);">Confirmed as still standing: '+recs.map(r=>escHtml(r.by)+' ('+escHtml(String(r.at).slice(0,10))+(r.note?': '+escHtml(r.note):'')+')').join('; ')+'</div>';
+  if(recs.length) h += '<div style="font-size:12px;margin-top:10px;color:var(--text2);">Confirmed as still standing: '+recs.map(r=>escHtml(r.by)+' ('+escHtml(localStamp(r.at,10))+(r.note?': '+escHtml(r.note):'')+')').join('; ')+'</div>';
   const hist = rel.gngHistory||[];
-  if(hist.length) h += '<div style="font-size:12px;margin-top:10px;color:var(--text2);">Earlier decisions: '+hist.map(x=>(x.decision==='go'?'GO':'NO-GO')+' by '+escHtml(x.decidedBy||'unknown')+' ('+escHtml(String(x.decidedAt||'').slice(0,10))+')').join('; ')+'</div>';
+  if(hist.length) h += '<div style="font-size:12px;margin-top:10px;color:var(--text2);">Earlier decisions: '+hist.map(x=>(x.decision==='go'?'GO':'NO-GO')+' by '+escHtml(x.decidedBy||'unknown')+' ('+escHtml(localStamp(x.decidedAt,10))+')').join('; ')+'</div>';
   h += '<div style="font-size:11px;color:var(--text3);margin:12px 0 4px;line-height:1.6;">This is a prompt to look again, not a change: nothing here alters the recorded decision, the release status or any score. Changes are listed only for what the readiness checks look at (blockers, readiness, gates, sign-offs, environments, target date).</div>'+
     '<div class="form-grid" style="margin-top:10px;"><div class="form-group"><label>Confirm it still stands: your name</label><input type="text" id="dr-by" placeholder="Name / role"></div>'+
     '<div class="form-group"><label>New valid-until (optional)</label><input type="datetime-local" id="dr-exp"></div></div>'+
@@ -8275,7 +8375,7 @@ function saveCurrentAsTemplate(){
     type:           document.getElementById('rel-type')?.value||'minor',
     deliveryModels: [...STATE.selectedDMs],
     envPath:        ['DEV','SIT','UAT','PRE-PROD','PROD'].filter(e=>document.getElementById('env-'+e.toLowerCase().replace('-',''))?.checked),
-    runbook:        [...(window._pendingRunbook||[])],
+    runbook:        (window._pendingRunbook||[]).map(s=>({...s})),
     notes:          'Template: '+name.trim(),
   };
   _templates.push(t);
@@ -8309,7 +8409,8 @@ function loadTemplate(id){
     STATE.selectedDMs = [...(t.deliveryModels||[])];
     document.querySelectorAll('.dm-btn').forEach(b=>b.classList.toggle('active', STATE.selectedDMs.includes(b.dataset.dm)));
     renderDMGuidance();
-    window._pendingRunbook = [...(t.runbook||[])];
+    window._pendingRunbook = (t.runbook||[]).map(s=>({...s, id:uid()}));
+    if((t.envPath||[]).length) ['DEV','SIT','UAT','PRE-PROD','PROD'].forEach(e=>{ const el=document.getElementById('env-'+e.toLowerCase().replace('-','')); if(el) el.checked=t.envPath.includes(e); });
     renderPlannerRunbook();
     onTypeChange();
     showToast(`Template "${t.name}" loaded into planner.`,'success',3000);
@@ -8325,7 +8426,7 @@ function deleteTemplate(id){
 // ═══════════════════════════════════════════════════════
 //  RISK REGISTER
 // ═══════════════════════════════════════════════════════
-let _pendingRisks = [];
+window._pendingRisks = [];   // one list only: a separate `let` of the same name hid it from the buttons in each row
 
 function openAddRiskForm(){ document.getElementById('risk-add-form').style.display='block'; }
 
@@ -8461,13 +8562,13 @@ function renderCommsLog(el, rid, rel){
         <div class="comms-entry">
           <div class="comms-entry-time">${c.datetime?new Date(c.datetime).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</div>
           <span class="comms-channel comms-${escHtml(c.channel)}">${escHtml(c.channel.toUpperCase())}</span>
-          <div><div style="font-size:12px;color:var(--text);">${escHtml(c.audience)}</div><div style="font-size:11px;color:var(--text3);">${escHtml(c.summary)} ${c.sentBy?'— '+c.sentBy:''}</div></div>
+          <div><div style="font-size:12px;color:var(--text);">${escHtml(c.audience)}</div><div style="font-size:11px;color:var(--text3);">${escHtml(c.summary)} ${c.sentBy?'— '+escHtml(c.sentBy):''}</div></div>
           <button class="tref-del" onclick="removeCommsEntry('${rid}',${i})">×</button>
         </div>`).join(''):'<div style="font-size:12px;color:var(--text3);margin-bottom:10px;">No communications logged yet.</div>'}
       <div class="card-sm" style="margin-top:10px;">
         <div class="form-grid">
           <div class="form-group"><label>Channel</label><select id="comms-channel"><option value="email">Email</option><option value="slack">Slack</option><option value="teams">Teams</option><option value="meeting">Meeting</option><option value="other">Other</option></select></div>
-          <div class="form-group"><label>Date / Time</label><input type="datetime-local" id="comms-datetime" value="${new Date().toISOString().slice(0,16)}"></div>
+          <div class="form-group"><label>Date / Time</label><input type="datetime-local" id="comms-datetime" value="${localNow()}"></div>
         </div>
         <div class="form-group"><label>Audience</label><input type="text" id="comms-audience" placeholder="e.g. Executive stakeholders, All teams, Customer communications"></div>
         <div class="form-group"><label>Summary</label><textarea id="comms-summary" rows="2" placeholder="Brief summary of what was communicated…"></textarea></div>
@@ -8484,7 +8585,7 @@ function addCommsEntry(rid){
   const summary = document.getElementById('comms-summary')?.value.trim();
   if(!summary){ showToast('Please enter a summary.','warn',2000); return; }
   rel.commsLog.push({
-    datetime: document.getElementById('comms-datetime')?.value||new Date().toISOString(),
+    datetime: document.getElementById('comms-datetime')?.value||localNow(),
     channel:  document.getElementById('comms-channel')?.value||'email',
     audience: document.getElementById('comms-audience')?.value.trim()||'—',
     summary, sentBy: document.getElementById('comms-sentby')?.value.trim()||''
@@ -8514,12 +8615,25 @@ function confirmStartHypercare(rid){
   if(!rel) return;
   const hours = prompt(`Start Hypercare monitoring for "${rel.name}"?\nEnter duration in hours (default: 72):`, '72');
   if(hours===null) return;
-  startHypercare(rid, parseInt(hours)||72);
+  const n = hours.trim()===''?72:Number(hours);
+  if(!(n>=1 && n<=720)){ showToast('Enter a number of hours between 1 and 720.','warn',3500); return; }
+  startHypercare(rid, n);
+}
+/** Offered once the release is in production, unless this release already has a hypercare window running. */
+function offerHypercare(rid){ if(_hypercareData && _hypercareData.rid===rid) return; setTimeout(()=>confirmStartHypercare(rid), 400); }
+/** A release that has been closed or deleted must not leave its countdown running. */
+function stopHypercareFor(rid){
+  if(!_hypercareData || _hypercareData.rid!==rid) return;
+  if(_hypercareInterval){ clearInterval(_hypercareInterval); _hypercareInterval=null; }
+  _hypercareData=null; try{ localStorage.removeItem('rm_hypercare'); }catch(e){}
+  document.getElementById('hypercareBanner')?.classList.remove('active');
 }
 
 function startHypercare(rid, hours=72){
   const rel = STATE.releases.find(r=>r.id===rid);
   if(!rel) return;
+  const other = _hypercareData && _hypercareData.rid!==rid && STATE.releases.find(r=>r.id===_hypercareData.rid);
+  if(other && !confirm(`Hypercare is already running for "${other.name}". This tool tracks one window at a time. Replace it?`)) return;
   const endTime = Date.now() + hours*60*60*1000;
   _hypercareData = { rid, endTime, hours,
     checklist:[
@@ -8533,6 +8647,7 @@ function startHypercare(rid, hours=72){
   try{ localStorage.setItem('rm_hypercare', JSON.stringify(_hypercareData)); }catch(e){}
   rel.status = 'hypercare'; rel.updated = new Date().toISOString();
   persistState();
+  refreshDashboard();
   renderHypercareBanner();
   if(_hypercareInterval) clearInterval(_hypercareInterval);
   _hypercareInterval = setInterval(renderHypercareBanner, 1000);
@@ -8546,8 +8661,8 @@ function renderHypercareBanner(){
   const name   = document.getElementById('hypercareReleaseName');
   const endEl  = document.getElementById('hypercareEndTime');
   if(!banner) return;
-  const remaining = _hypercareData.endTime - Date.now();
-  if(remaining<=0){ endHypercare(); return; }
+  const remaining = Math.max(0, _hypercareData.endTime - Date.now());
+  if(!remaining && _hypercareInterval){ clearInterval(_hypercareInterval); _hypercareInterval=null; }   // time is up: stay on screen until a person gives the all clear
   banner.classList.add('active');
   const h = Math.floor(remaining/3600000);
   const m = Math.floor((remaining%3600000)/60000);
@@ -8557,17 +8672,32 @@ function renderHypercareBanner(){
   clock.className = 'hypercare-clock' + (h<12?' warn':'');
   const rel = STATE.releases.find(r=>r.id===_hypercareData.rid);
   if(name) name.textContent = rel?.name||'Monitoring…';
-  if(endEl) endEl.textContent = new Date(_hypercareData.endTime).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  if(endEl) endEl.textContent = new Date(_hypercareData.endTime).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(remaining?'':' (window over: confirm All Clear)');
   // Mini checklist
   const cl = document.getElementById('hypercareChecklist');
-  if(cl) cl.innerHTML = _hypercareData.checklist.slice(0,3).map((c,i)=>`
-    <div class="hypercare-checklist-item ${c.done?'done':''}">
-      <input type="checkbox" ${c.done?'checked':''} style="width:auto;accent-color:var(--accent);" onchange="_hypercareData.checklist[${i}].done=this.checked;try{localStorage.setItem('rm_hypercare',JSON.stringify(_hypercareData));}catch(e){}">
+  const items = list => list.map((c,i)=>`
+    <label class="hypercare-checklist-item ${c.done?'done':''}" style="text-transform:none;letter-spacing:normal;cursor:pointer;">
+      <input type="checkbox" ${c.done?'checked':''} style="width:auto;accent-color:var(--accent);" onchange="setHypercareCheck(${i},this.checked)">
       <span>${escHtml(c.text)}</span>
-    </div>`).join('');
+    </label>`).join('');
+  const sig = _hypercareData.rid+JSON.stringify(_hypercareData.checklist)+(remaining?1:0)+(rel?.name||'');
+  if(sig===renderHypercareBanner._sig) return;   // only redraw the ticks when they change, so a click is never lost to the one-second refresh
+  renderHypercareBanner._sig = sig;
+  if(cl) cl.innerHTML = items(_hypercareData.checklist.slice(0,3));
+  const mb = document.getElementById('hypercareModalBody');
+  if(mb) mb.innerHTML = `<div style="font-size:13px;margin-bottom:10px;"><strong>${escHtml(rel?.name||'Release')}</strong> · ${_hypercareData.hours} hour window · ends ${new Date(_hypercareData.endTime).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>${items(_hypercareData.checklist)}`;
+}
+function setHypercareCheck(i, done){
+  if(!_hypercareData) return;
+  _hypercareData.checklist[i].done = done;
+  try{ localStorage.setItem('rm_hypercare', JSON.stringify(_hypercareData)); }catch(e){}
+  renderHypercareBanner();
 }
 
 function endHypercare(allClear=false){
+  const left = _hypercareData ? _hypercareData.checklist.filter(c=>!c.done).length : 0;
+  if(_hypercareData && !confirm(allClear ? (left?left+' hypercare check(s) are not ticked. ':'')+'Give the all clear and close this release?' : 'End hypercare early? The release stays marked Hypercare until you give the all clear, sign off its review or change its status.')) return;
+  renderHypercareBanner._sig = null;
   if(_hypercareInterval){ clearInterval(_hypercareInterval); _hypercareInterval=null; }
   const banner = document.getElementById('hypercareBanner');
   if(banner) banner.classList.remove('active');
@@ -8585,7 +8715,7 @@ function endHypercare(allClear=false){
 function loadHypercareFromStorage(){
   try{
     const saved = JSON.parse(localStorage.getItem('rm_hypercare')||'null');
-    if(saved && saved.endTime > Date.now()){
+    if(saved && STATE.releases.some(r=>r.id===saved.rid)){
       _hypercareData = saved;
       renderHypercareBanner();
       if(_hypercareInterval) clearInterval(_hypercareInterval);
@@ -8604,7 +8734,7 @@ let _blackouts = [];
 let _calYear = new Date().getFullYear();
 let _calMonth = new Date().getMonth(); // 0-based
 
-// UK bank holidays 2026–2027 (approximate — user can add others)
+// Bank holidays in England and Wales, 2026 and 2027 (gov.uk/bank-holidays). Scotland and Northern Ireland differ: add those as needed.
 const UK_BANK_HOLIDAYS_2026 = [
   '2026-01-01','2026-04-03','2026-04-06','2026-05-04',
   '2026-05-25','2026-08-31','2026-12-25','2026-12-28'
@@ -8620,7 +8750,7 @@ function loadBlackouts(){
   const hasHolidays = _blackouts.some(b=>b.type==='holiday');
   if(!hasHolidays){
     [...UK_BANK_HOLIDAYS_2026,...UK_BANK_HOLIDAYS_2027].forEach(d=>{
-      _blackouts.push({ id:uid(), type:'holiday', description:'UK Bank Holiday', start:d, end:d, teams:'UK' });
+      _blackouts.push({ id:uid(), type:'holiday', description:'Bank Holiday', start:d, end:d, teams:'England and Wales' });
     });
     saveBlackoutsStore();
   }
@@ -8668,7 +8798,7 @@ function renderCalendar(){
   const grid = document.getElementById('calGrid');
   if(!grid) return;
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = localToday();
   const firstDay = new Date(_calYear, _calMonth, 1);
   const lastDay  = new Date(_calYear, _calMonth+1, 0).getDate();
   // Start on Monday (0=Mon)
@@ -8677,12 +8807,12 @@ function renderCalendar(){
   const cells = [];
   // Previous month padding
   const prevLast = new Date(_calYear, _calMonth, 0).getDate();
-  for(let i=startDow-1;i>=0;i--) cells.push({ date: `${_calYear}-${String(_calMonth===0?12:_calMonth).padStart(2,'0')}-${String(prevLast-i).padStart(2,'0')}`, otherMonth:true });
+  for(let i=startDow-1;i>=0;i--) cells.push({ date: `${_calMonth===0?_calYear-1:_calYear}-${String(_calMonth===0?12:_calMonth).padStart(2,'0')}-${String(prevLast-i).padStart(2,'0')}`, otherMonth:true });
   // Current month
   for(let d=1;d<=lastDay;d++) cells.push({ date:`${_calYear}-${String(_calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`, otherMonth:false });
   // Next month padding to complete grid
   let remaining = 42-cells.length;
-  for(let d=1;d<=remaining;d++) cells.push({ date:`${_calYear}-${String(_calMonth===11?1:_calMonth+2).padStart(2,'0')}-${String(d).padStart(2,'0')}`, otherMonth:true });
+  for(let d=1;d<=remaining;d++) cells.push({ date:`${_calMonth===11?_calYear+1:_calYear}-${String(_calMonth===11?1:_calMonth+2).padStart(2,'0')}-${String(d).padStart(2,'0')}`, otherMonth:true });
 
   grid.innerHTML = cells.map(cell=>{
     const isToday = cell.date===today;
@@ -8729,7 +8859,7 @@ function renderBlackoutList(){
       <div style="width:10px;height:10px;border-radius:2px;background:${bgMap[b.type]||'#374151'};flex-shrink:0;"></div>
       <div style="flex:1;">
         <div style="font-size:12px;color:var(--text);font-weight:500;">${escHtml(b.description)}</div>
-        <div style="font-size:10px;color:var(--text3);">${fmtDate(b.start)}${b.start!==b.end?' → '+fmtDate(b.end):''}${b.teams?' · '+b.teams:''}</div>
+        <div style="font-size:10px;color:var(--text3);">${fmtDate(b.start)}${b.start!==b.end?' → '+fmtDate(b.end):''}${b.teams?' · '+escHtml(b.teams):''}</div>
       </div>
       <button class="tref-del" onclick="deleteBlackout('${b.id}')" title="Remove">×</button>
     </div>`;
@@ -8739,12 +8869,12 @@ function renderBlackoutList(){
 // ═══════════════════════════════════════════════════════
 //  COMPANION TOOL INTEGRATION — ITSM Workflow Intelligence
 // ═══════════════════════════════════════════════════════
-const ITSM_TOOL_URL = 'https://zeus-17.github.io/itsm-workflow-intelligence/';
+const ITSM_TOOL_URL = 'https://zeus-17.github.io/itsm-workflow-intelligence/itsm-workflow-tool-v25.html';   // the tool itself: the folder address redirects
 
 function openITSMFromHypercare(){
   // Opens the ITSM tool with release context pre-filled in the incident form.
   // Uses the ITSM tool's documented URL parameter interface:
-  // ?service= ?observation= ?sev= ?shortdesc=
+  // ?service= ?observation= ?shortdesc=  (severity is left for the person logging the incident to judge)
   let url = ITSM_TOOL_URL;
   if(_hypercareData){
     const rel = STATE.releases.find(r=>r.id===_hypercareData.rid);
@@ -8758,8 +8888,7 @@ function openITSMFromHypercare(){
         `Check deferred defects and release scope before assuming root cause.`;
       const params = new URLSearchParams({
         service:   rel.name,
-        shortdesc: `[Hypercare P1] ${rel.name}`,
-        sev:       'P1',
+        shortdesc: `[Hypercare] ${rel.name}`,
         observation
       });
       url = ITSM_TOOL_URL + '?' + params.toString();
@@ -8793,7 +8922,7 @@ ${rollbackSteps.length
 DELIVERY MODEL ROLLBACK GUIDANCE:
 ${(rel.deliveryModels||[]).map(dm=>{
   const g = DM_GUIDANCE[dm]||{};
-  return `  ${g.icon||''} ${g.label||dm}: ${g.notes?.split('Rollback')[1]?.split('.')[0]||'See runbook.'}`;
+  return `  ${g.icon||''} ${g.label||dm}: ${ROLLBACK_APPROACH[dm]||'See runbook.'}`;
 }).join('\n')||'  No delivery models specified.'}
 
 SOURCE: Release Management Intelligence Tool · ${rel.rm||'Release Manager'}`;
@@ -8806,28 +8935,23 @@ SOURCE: Release Management Intelligence Tool · ${rel.rm||'Release Manager'}`;
 // ═══════════════════════════════════════════════════════
 //  ROLLBACK WIZARD (quick-access from dashboard)
 // ═══════════════════════════════════════════════════════
+const ROLLBACK_APPROACH = {
+  cloud:'Redeploy previous revision via CI/CD pipeline or revert Terraform/IaC state.',
+  api:'Redeploy previous container image; revert API gateway routing if versioned.',
+  mobile:'Pause the phased release or halt the staged rollout, then ship a fixed build: installed apps cannot be rolled back from the store.',
+  desktop:'Redeploy previous MSI/PKG installer; push via Intune/SCCM/JAMF.',
+  legacy:'Restore pre-deployment database snapshot; redeploy previous WAR/EAR/JCL.',
+  di2:'Redeploy prior DI2 package; restore registry keys from backup.',
+  cwa:'Revert published app version in Citrix Studio; restore previous VDI MCS snapshot.',
+  pilot:'Toggle feature flag OFF — immediate, no deployment required.'
+};
 function openRollbackWizard(rid){
   const rel = STATE.releases.find(r=>r.id===rid);
   if(!rel){ alert('Release not found.'); return; }
   const dms = (rel.deliveryModels||[]);
-  const dmNotes = dms.map(dm=>{
-    const guide = DM_GUIDANCE[dm]||{};
-    const rollbackMap = {
-      cloud:'Redeploy previous revision via CI/CD pipeline or revert Terraform/IaC state.',
-      api:'Redeploy previous container image; revert API gateway routing if versioned.',
-      mobile:'Revert to previous App Store/Play Console version; halt phased rollout.',
-      desktop:'Redeploy previous MSI/PKG installer; push via Intune/SCCM/JAMF.',
-      legacy:'Restore pre-deployment database snapshot; redeploy previous WAR/EAR/JCL.',
-      di2:'Redeploy prior DI2 package; restore registry keys from backup.',
-      cwa:'Revert published app version in Citrix Studio; restore previous VDI MCS snapshot.',
-      pilot:'Toggle feature flag OFF — immediate, no deployment required.'
-    };
-    return `${guide.icon||''} <strong>${guide.label||dm}:</strong> ${rollbackMap[dm]||'Consult runbook.'}`;
-  }).join('<br>');
-
   const msg = `ROLLBACK DECISION — ${rel.name}
 
-Trigger rollback if ANY of:
+Suggested triggers (agree your own before go-live). Consider rollback if ANY of:
   □ P1 incident within 30 minutes of go-live
   □ Error rate > 5× pre-release baseline
   □ Revenue-impacting transactions failing
@@ -8836,17 +8960,19 @@ Trigger rollback if ANY of:
   □ Monitoring dashboards show critical alerts
   □ >50% of smoke tests failing
 
+Runbook rollback steps:${runbookLines(rel,['rollback'])||' none recorded'}
+
 Rollback approach by delivery model:
 ${dms.map(dm=>{
   const guide = DM_GUIDANCE[dm]||{};
-  const rollbackMap={cloud:'Redeploy previous revision via CI/CD pipeline.',api:'Redeploy previous container image; revert API gateway routing.',mobile:'Halt rollout; revert to previous store version.',desktop:'Redeploy previous MSI/PKG via Intune/SCCM.',legacy:'Restore DB snapshot; redeploy previous WAR/EAR.',di2:'Redeploy prior DI2 package; restore registry keys.',cwa:'Revert published app in Citrix Studio; restore VDI snapshot.',pilot:'Toggle feature flag OFF immediately.'};
-  return `  ${guide.icon||''} ${guide.label||dm}: ${rollbackMap[dm]||'See runbook.'}`;
+  return `  ${guide.icon||''} ${guide.label||dm}: ${ROLLBACK_APPROACH[dm]||'See runbook.'}`;
 }).join('\n')}
 
-Rollback authority: ${rel.stakeholders||rel.rm||'[Release Manager / On-call Lead]'}
+Rollback path agreed at Go/No-Go: ${rel.gngDecision?.rollback||'not recorded'}
+Release Manager: ${rel.rm||'[Release Manager / On-call Lead]'}
 Comms on rollback: Notify stakeholders immediately. Draft incident record.`;
-  navigator.clipboard.writeText(msg).catch(()=>{});
-  alert('Rollback decision criteria copied to clipboard.\n\n'+msg.substring(0,300)+'…');
+  Promise.resolve().then(()=>navigator.clipboard.writeText(msg)).then(()=>showToast('Rollback criteria copied to clipboard.','success',3000)).catch(()=>{});
+  alert(msg);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -8874,7 +9000,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   applyURLParams(false);
   showWelcomeIfNew();
   checkVersionAndShowChangelog();
-  document.getElementById('report-date').value = new Date().toISOString().split('T')[0];
+  setReportDate();
   renderPlannerComponents();
   renderPlannerDMGrid();
 
