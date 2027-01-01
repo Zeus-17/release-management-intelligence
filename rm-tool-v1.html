@@ -748,6 +748,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .welcome-skip{font-size:11px;color:var(--text3);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:var(--sans);}
 .welcome-skip:hover{color:var(--text2);}
 @media(max-width:500px){.welcome-choice-grid{grid-template-columns:1fr;}}
+.sim-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px;}
+.sim-next{margin-top:8px;padding:6px 8px;background:rgba(16,185,129,0.08);border-radius:4px;font-size:11px;color:var(--accent);}
+@media(max-width:768px){.sim-grid{grid-template-columns:minmax(0,1fr);}}
 /* Phones: nothing may be wider than the screen */
 @media(max-width:768px){
   .header{height:auto;position:static;flex-wrap:wrap;padding:10px 12px;gap:8px;}
@@ -767,9 +770,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* ── ONBOARDING TOUR ── */
 .ob-overlay{position:fixed;inset:0;z-index:998;pointer-events:none;}
 .ob-highlight{position:fixed;border:2px solid var(--accent);border-radius:8px;box-shadow:0 0 0 4000px rgba(0,0,0,0.6);pointer-events:none;transition:all 0.25s ease;z-index:999;}
-.ob-tip{position:fixed;z-index:1000;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:16px 18px;max-width:320px;box-shadow:0 8px 32px rgba(0,0,0,0.5);pointer-events:all;}
+.ob-tip{position:fixed;z-index:1000;box-sizing:border-box;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:16px 18px;max-width:320px;box-shadow:0 8px 32px rgba(0,0,0,0.5);pointer-events:all;}
 .ob-tip::before{content:'';position:absolute;width:12px;height:12px;background:var(--surface);border:1px solid var(--accent);transform:rotate(45deg);}
-.ob-tip.arrow-top::before{top:-7px;left:24px;border-bottom:none;border-right:none;}
+.ob-tip.arrow-top::before{top:-7px;left:var(--ob-arrow,24px);border-bottom:none;border-right:none;}
 .ob-tip.arrow-bottom::before{bottom:-7px;left:24px;border-top:none;border-left:none;}
 .ob-step{font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--mono);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
 .ob-dots{display:flex;gap:4px;}
@@ -1599,16 +1602,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="int-pane active" id="itab_paste">
     <!-- Live Simulation -->
     <div class="int-platform-card" style="border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.03);margin-bottom:14px;">
-      <div class="int-platform-title">⚡ Live Integration Simulation</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:14px;">Watch how external systems trigger actions in this tool in real time. Click a scenario to simulate an inbound payload — the tool will process it and update live.</div>
+      <div class="int-platform-title">⚡ Webhook Examples (simulated)</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:14px;">See what an event from another system could do here. These are examples with made-up data: nothing is connected, and Apply only changes a release marked as simulated, never one of yours. To do this for real, have your automation pass the data in by link, pasted JSON or the JS API.</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-        <button class="btn btn-secondary btn-sm" onclick="runSimulation('jira')" id="sim-btn-jira">🟦 Jira Release Created</button>
+        <button class="btn btn-secondary btn-sm" onclick="runSimulation('jira')" id="sim-btn-jira">🟦 Jira Version Created</button>
         <button class="btn btn-secondary btn-sm" onclick="runSimulation('snow')" id="sim-btn-snow">🟩 ServiceNow CHG Approved</button>
         <button class="btn btn-secondary btn-sm" onclick="runSimulation('pipeline')" id="sim-btn-pipeline">⚡ CI/CD Pipeline Complete</button>
       </div>
       <!-- Simulation display -->
       <div id="sim-display" style="display:none;">
-        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start;margin-bottom:12px;">
+        <div class="sim-grid">
           <!-- Incoming payload -->
           <div>
             <div style="font-size:10px;font-weight:600;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;" id="sim-source-label">Incoming Payload</div>
@@ -1677,7 +1680,7 @@ scenario  — Practice scenario ID (1–6)</div>
     <div class="int-platform-card">
       <div class="int-platform-title">⚡ JavaScript API</div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Expose <code style="font-family:var(--mono);background:var(--surface2);padding:1px 5px;border-radius:3px;">window.RMTool</code> for programmatic control from browser extensions, Tampermonkey scripts, or embedded iframes.</div>
-      <div class="int-code">// Load a release into the planner
+      <div class="int-code">// Add a release
 window.RMTool.loadRelease({
   name:       "Q2 Platform Release",
   type:       "major",
@@ -1694,7 +1697,8 @@ const data = window.RMTool.exportState();
 // Get all open defect blockers
 const blockers = window.RMTool.getBlockers();
 
-// Check overall go/no-go readiness
+// True when no release blocker is open, across every release.
+// It does not look at gates or the recorded decision.
 const ready = window.RMTool.isGoReady(); // true/false</div>
       <div style="margin-top:10px;">
         <button class="btn btn-secondary btn-sm" onclick="testAPIExport()">Test: export state to console</button>
@@ -1706,7 +1710,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
   <div class="int-pane" id="itab_jira">
     <div class="int-platform-card">
       <div class="int-platform-title">🟦 Jira — Release Version Template</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Use this template to create a Jira version/release and link it to your project's release tracking.</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Field names follow Jira's Create version form. Link work to it with the Fix versions field.</div>
       <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--text2);margin-bottom:4px;display:block;">Select release to generate output:</label>
       <select id="int-jira-release" style="margin-bottom:10px;" onchange="generateJiraOutput()"><option value="">Select a release…</option></select>
       <div class="int-code" id="int-jira-output">Select a release above to generate Jira output.</div>
@@ -1714,7 +1718,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
     </div>
     <div class="int-platform-card">
       <div class="int-platform-title">🟪 Azure DevOps — Release Work Item</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">ADO Release pipeline and work item template.</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">A Feature work item for Azure Boards. State names follow the Agile process.</div>
       <div class="int-code" id="int-ado-output">Select a release in the Jira dropdown above — ADO output auto-generates.</div>
       <button class="copy-btn" onclick="copyIntOutput('int-ado-output')">Copy</button>
     </div>
@@ -1731,7 +1735,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
     </div>
     <div class="int-platform-card">
       <div class="int-platform-title">📄 Confluence — Release Notes Page</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Structured release notes page template for Confluence. Copy into a new page in your Release Documentation space.</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Release notes in Confluence wiki markup. In Data Center or the legacy Cloud editor use Insert &gt; Markup. The new Cloud editor does not take markup: paste the text and apply the headings there.</div>
       <div class="int-code" id="int-conf-output">Select a release in the ServiceNow dropdown above — Confluence output auto-generates.</div>
       <button class="copy-btn" onclick="copyIntOutput('int-conf-output')">Copy</button>
     </div>
@@ -1741,7 +1745,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
   <div class="int-pane" id="itab_comms">
     <div class="int-platform-card">
       <div class="int-platform-title">💬 Slack / Teams — Release Comms Templates</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Three standard release comms messages. Select a release, choose the message type, copy and paste into your channel.</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Three standard release comms messages. Select a release, choose the message type, copy and paste into your channel. Bold is marked Slack-style with *asterisks*, so reapply it if you post elsewhere.</div>
       <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
         <select id="int-comms-release" style="flex:1;" onchange="generateCommsOutput('pre')"><option value="">Select a release…</option></select>
         <select id="int-comms-type" style="width:180px;" onchange="generateCommsOutput(this.value)">
@@ -2328,6 +2332,10 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
         <span class="changelog-ver-current">Current</span>
       </div>
       <div class="changelog-section-title">Content review (December 2026)</div>
+      <div class="changelog-item">Webhook examples: they only touch a release marked as simulated. They used to pass gates on your first real release</div>
+      <div class="changelog-item">Guided tour: opens each tab it describes, points at the right button on any screen size and has Back, Escape and arrow keys</div>
+      <div class="changelog-item">Exports: Jira, Azure DevOps, ServiceNow and Confluence text follows each vendor's own field names and markup</div>
+      <div class="changelog-item">Imports: data in the wrong shape is reported instead of breaking the dashboard, and custom labels show by name everywhere</div>
       <div class="changelog-item">Dates and times: every suggested date, "today" check and displayed time now uses your local clock, not UTC</div>
       <div class="changelog-item">Go/No-Go: risk notes are saved, and choosing GO or NO-GO no longer wipes what you have typed</div>
       <div class="changelog-item">Hypercare: offered after the production deployment instead of at the GO decision, all five checks are shown and a finished window waits for a person's all clear</div>
@@ -2650,7 +2658,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
       <div class="welcome-choice" onclick="dismissWelcome();startTour()">
         <div class="welcome-choice-icon">🗺</div>
         <div class="welcome-choice-title">Take the tour</div>
-        <div class="welcome-choice-sub">A 10-step walkthrough of every tab — Dashboard, Planner, Gates, Defects, Environments, Reports, Integration, Reference, PIR and Settings. About 3 minutes.</div>
+        <div class="welcome-choice-sub">A 13-step walkthrough of every tab, finishing with theme, accessibility and Settings. About 3 minutes.</div>
       </div>
       <div class="welcome-choice" onclick="dismissWelcome();openModal('scenariosModal')">
         <div class="welcome-choice-icon">🧪</div>
@@ -2665,7 +2673,7 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
       <div class="welcome-choice" onclick="dismissWelcome();switchTab('reference')">
         <div class="welcome-choice-icon">📖</div>
         <div class="welcome-choice-title">Browse the reference</div>
-        <div class="welcome-choice-sub">ITIL 4, DORA Four Keys, SAFe, delivery model guidance, 60+ glossary terms, plus custom labels and content based on PeopleCert (ITIL), dora.dev and FCA.</div>
+        <div class="welcome-choice-sub">ITIL 4, DORA metrics, SAFe, delivery model guidance, 50+ glossary terms, plus custom labels and content based on PeopleCert (ITIL), dora.dev and FCA.</div>
       </div>
     </div>
     <button class="welcome-skip" onclick="dismissWelcome()">Skip — go straight to dashboard</button>
@@ -2675,14 +2683,15 @@ const ready = window.RMTool.isGoReady(); // true/false</div>
 <!-- ═══════════════════ ONBOARDING TOUR OVERLAY ═══════════════════ -->
 <div class="ob-overlay" id="obOverlay" style="display:none;">
   <div class="ob-highlight" id="obHighlight"></div>
-  <div class="ob-tip arrow-top" id="obTip">
+  <div class="ob-tip arrow-top" id="obTip" role="dialog" aria-labelledby="obTitle" aria-describedby="obBody">
     <div class="ob-step">
-      <span id="obStepLabel">Step 1 of 8</span>
+      <span id="obStepLabel"></span>
       <div class="ob-dots" id="obDots"></div>
     </div>
     <div class="ob-title" id="obTitle"></div>
     <div class="ob-body" id="obBody"></div>
     <div class="ob-actions">
+      <button class="ob-skip" id="obBack" onclick="obBack()">← Back</button>
       <button class="ob-next" id="obNext" onclick="obAdvance()">Next</button>
       <button class="ob-skip" onclick="obDismiss()">Skip tour</button>
     </div>
@@ -3383,7 +3392,7 @@ function loadState(){
     const s = localStorage.getItem('rm_state_v1');
     if(s){
       const d = JSON.parse(s);
-      STATE.releases = d.releases||[];
+      STATE.releases = (Array.isArray(d.releases)?d.releases:[]).filter(r=>r&&typeof r==='object').map(repairRelease);
       STATE.defects  = d.defects||[];
       STATE.dora     = d.dora||STATE.dora;
       STATE.settings = {...STATE.settings,...(d.settings||{})};
@@ -3428,7 +3437,7 @@ function switchTab(name){
   if(name==='planner'){ window._pendingScopeItems=window._pendingScopeItems||[]; window._pendingRisks=window._pendingRisks||[]; window._pendingRunbook=window._pendingRunbook||[]; initScopeUI(); renderPlannerDMGrid(); populateDepsDropdown(); renderPlannerLists(); }
   if(name==='calendar'){ renderCalendar(); renderBlackoutList(); }
   if(name==='gates') populateReleaseDropdown('gates-release-select');
-  if(name==='defects'){ populateReleaseDropdown('filter-defect-release'); populateReleaseDropdown('def-release'); renderDefects(); }
+  if(name==='defects'){ populateSevDropdown(); populateReleaseDropdown('filter-defect-release'); populateReleaseDropdown('def-release'); renderDefects(); }
   if(name==='environments') populateReleaseDropdown('env-release-select');
   if(name==='reports'){ populateReleaseDropdown('report-release-select'); setReportDate(); }
   if(name==='reference') renderReference();
@@ -3678,7 +3687,7 @@ function renderPlannerComponents(){
   el.innerHTML = plannerComponents.map(c=>`
     <div class="component-row">
       <span class="component-name">${escHtml(c.name)}</span>
-      <span class="badge badge-${c.dm}">${c.dm.toUpperCase()}</span>
+      <span class="badge badge-${c.dm}">${escHtml(upLabel(c.dm))}</span>
       <button class="btn-ghost btn" style="padding:3px 8px;color:var(--red);" onclick="removeComponent('${c.id}')">×</button>
     </div>
   `).join('');
@@ -3846,10 +3855,10 @@ function renderDashboardTable(){
     const nextGate   = nextOpenGate(r);
     const gateName   = nextGate ? gateLabel(nextGate) : 'All complete';
     const gateClass  = nextGate ? (nextGate.status==='failed'?'gate-failed':'gate-pending') : 'gate-passed';
-    const dms = (r.deliveryModels||[]).slice(0,2).map(dm=>`<span class="badge badge-${dm}">${dm.toUpperCase()}</span>`).join(' ');
+    const dms = (r.deliveryModels||[]).slice(0,2).map(dm=>`<span class="badge badge-${dm}">${escHtml(upLabel(dm))}</span>`).join(' ');
     return `<tr>
       <td><div class="release-name">${escHtml(r.name)}<small>${escHtml(r.rm||'')}</small></div></td>
-      <td><span class="badge badge-${r.type}">${r.type.toUpperCase()}</span></td>
+      <td><span class="badge badge-${r.type}">${escHtml(upLabel(r.type))}</span></td>
       <td>${dms}</td>
       <td>${ragBadge(r.rag)}${decisionBadgeHtml(r)}</td>
       <td style="font-size:12px;font-family:var(--mono);">${r.targetDate?fmtDate(r.targetDate):'—'}</td>
@@ -3942,13 +3951,13 @@ function renderGates(){
   if(!rel){ el.innerHTML='<div class="empty-state">Release not found.</div>'; return; }
 
   let html = `<div class="hint-banner hint-info" style="margin-bottom:16px;">
-    <strong>${escHtml(rel.name)}</strong> · ${rel.type.toUpperCase()} · Target: ${fmtDate(rel.targetDate,'TBD')} ·
+    <strong>${escHtml(rel.name)}</strong> · ${escHtml(upLabel(rel.type))} · Target: ${fmtDate(rel.targetDate,'TBD')} ·
     Gates: ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length}/${rel.gates.length} complete
   </div>`;
 
   if(rel.deliveryModels && rel.deliveryModels.length){
     html += `<div class="info-box" style="margin-bottom:12px;"><strong>Delivery models:</strong> ` +
-      rel.deliveryModels.map(dm=>`<span class="badge badge-${dm}">${dm.toUpperCase()}</span>`).join(' ') +
+      rel.deliveryModels.map(dm=>`<span class="badge badge-${dm}">${escHtml(upLabel(dm))}</span>`).join(' ') +
       `<br><small style="color:var(--text3);font-size:10px;margin-top:4px;display:block;">Delivery-model specific notes appear in each gate.</small></div>`;
   }
 
@@ -4236,7 +4245,7 @@ function openDefectStatus(id){
   const d = STATE.defects.find(x => x.id === id); if(!d) return;
   _dsId = id;
   const cur = defectStatusKey(d), curGroup = DEFECT_STATUS_DEFS[cur].group;
-  document.getElementById('ds-summary').innerHTML = '<div style="font-size:13px;font-weight:600;color:var(--text);">' + escHtml(d.title) + '</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">' + escHtml(d.classification.toUpperCase()) + ' · now: <strong>' + escHtml(defectStatusLine(d)) + '</strong></div>';
+  document.getElementById('ds-summary').innerHTML = '<div style="font-size:13px;font-weight:600;color:var(--text);">' + escHtml(d.title) + '</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">' + escHtml(escHtml(upLabel(d.classification))) + ' · now: <strong>' + escHtml(defectStatusLine(d)) + '</strong></div>';
   const groups = {active:'Being worked on', resolved:'Resolved', closed:'Closed without a fix (a decision — needs a named decision-maker)'};
   let opts = '';
   ['active','resolved','closed'].forEach(g => {
@@ -4283,7 +4292,7 @@ function saveDefectStatus(){
 
 function renderDefects(){
   const relFilter   = document.getElementById('filter-defect-release')?.value||'';
-  const sevFilter   = document.getElementById('filter-defect-sev')?.value?.toLowerCase()||'';
+  const sevFilter   = document.getElementById('filter-defect-sev')?.value||'';
   const classFilter = document.getElementById('filter-defect-class')?.value||'';
 
   let defects = STATE.defects.filter(d=>{
@@ -4306,7 +4315,7 @@ function renderDefects(){
   } else {
     el.innerHTML = defects.map(d=>{
       const rel = STATE.releases.find(r=>r.id===d.releaseId);
-      const sevLabel = (_sevScale.find(s=>s.key===d.severity)||{label:d.severity||'—'}).label;
+      const sevLabel = escHtml(customLabelName(d.severity)||(_sevScale.find(s=>s.key===d.severity)||{label:d.severity||'—'}).label);
       const typeLabel = {defect:'Defect',bug:'Bug',regression:'Regression',performance:'Performance',security:'Security',data:'Data',config:'Config',ux:'UX'}[d.defectType]||d.defectType||'Defect';
       return `<div class="defect-row">
         <span class="defect-sev sev-${d.severity}" title="Severity: ${sevLabel}">${sevLabel}</span>
@@ -4316,7 +4325,7 @@ function renderDefects(){
           </div>
           <div style="font-size:11px;color:var(--text3);margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
             ${d.component?`<span>${escHtml(d.component)}</span>`:'' }
-            <span class="badge badge-${d.deliveryModel}" style="font-size:9px;">${d.deliveryModel.toUpperCase()}</span>
+            <span class="badge badge-${d.deliveryModel}" style="font-size:9px;">${escHtml(upLabel(d.deliveryModel))}</span>
             ${d.team?`<span>Team: ${escHtml(d.team)}</span>`:''}
             ${rel?`<span>${escHtml(rel.name)}</span>`:''}
             ${d.envFound?`<span>Found: ${d.envFound}</span>`:''}
@@ -4332,7 +4341,7 @@ function renderDefects(){
             ${isAcceptedReviewOverdue(d)?'<span style="color:var(--red);font-weight:600;">⏰ risk review overdue</span>':''}
           </div>
         </div>
-        <span class="defect-class class-${d.classification}">${d.classification.replace('wontfix',"Won't Fix").toUpperCase()}</span>
+        <span class="defect-class class-${d.classification}">${escHtml(upLabel(d.classification.replace('wontfix',"Won't Fix")))}</span>
         <button class="btn btn-secondary btn-xs" onclick="openDefectStatus('${d.id}')" title="Record progress, confirmation or a decision">Status</button>
         <button class="btn btn-danger btn-xs" onclick="deleteDefect('${d.id}')" title="Removes the defect and its history. Closing it with a status keeps the record.">✕</button>
       </div>`;
@@ -4568,7 +4577,7 @@ ${org} | ${fmtDate(date)}
 ${'─'.repeat(50)}
 
 Release:        ${rel.name}
-Type:           ${rel.type.toUpperCase()}
+Type:           ${upLabel(rel.type)}
 Target Date:    ${fmtDate(rel.targetDate,'TBD')}
 Release Manager:${rel.rm||'—'}
 
@@ -4578,14 +4587,14 @@ GATE PROGRESS: ${gatesDone}/${gatesTotal} gates complete
 Next Gate: ${nextGate ? gateLabel(nextGate) : 'All gates complete'}
 
 RELEASE BLOCKERS: ${blockers.length===0?'None open':blockers.length+' open (see detail below)'}
-${blockers.map(d=>'  ✕ ['+d.severity.toUpperCase()+'] '+d.title+(d.ticket?' ('+d.ticket+')':'')+' — '+defectStatusLine(d)).join('\n')}
-${closedBlk.length?'\nBLOCKERS CLOSED BY A RECORDED DECISION: '+closedBlk.length+' (not counted as open; the decision-maker is named)\n'+closedBlk.map(d=>'  ◇ ['+d.severity.toUpperCase()+'] '+d.title+(d.ticket?' ('+d.ticket+')':'')+' — '+defectStatusLine(d)).join('\n'):''}
+${blockers.map(d=>'  ✕ ['+upLabel(d.severity)+'] '+d.title+(d.ticket?' ('+d.ticket+')':'')+' — '+defectStatusLine(d)).join('\n')}
+${closedBlk.length?'\nBLOCKERS CLOSED BY A RECORDED DECISION: '+closedBlk.length+' (not counted as open; the decision-maker is named)\n'+closedBlk.map(d=>'  ◇ ['+upLabel(d.severity)+'] '+d.title+(d.ticket?' ('+d.ticket+')':'')+' — '+defectStatusLine(d)).join('\n'):''}
 
 DEFERRED ITEMS: ${deferred.length}${deferred.length?' ('+approved+' with a recorded approval, '+(deferred.length-approved)+' without)':''}
 
 ${reportDecisionLine(rel, blockers)}
 
-DELIVERY MODELS: ${(rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—'}
+DELIVERY MODELS: ${(rel.deliveryModels||[]).map(upLabel).join(', ')||'—'}
 ${ctx?'\nCONTEXT:\n'+ctx:''}
 
 ─────────────────────────────────────────
@@ -4625,14 +4634,14 @@ ${org} | ${fmtDate(date)}
 ${'─'.repeat(50)}
 
 RELEASE:        ${rel.name}
-TYPE:           ${rel.type.toUpperCase()}
+TYPE:           ${upLabel(rel.type)}
 STATUS:         ${rel.status.toUpperCase()} | RAG: ${rel.rag.toUpperCase()}
 TARGET DATE:    ${fmtDate(rel.targetDate,'TBD')}
 RELEASE MGR:    ${rel.rm||'—'}
 TEAMS:          ${rel.teams||'—'}
 STAKEHOLDERS:   ${rel.stakeholders||'—'}
 FREEZE:         ${rel.freezeStart?fmtDate(rel.freezeStart)+' → '+fmtDate(rel.freezeEnd):'Not set'}
-DELIVERY MODELS:${(rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—'}${(rel.customFields||[]).map(f=>'\n'+f.name+': '+(f.value||'—')).join('')}
+DELIVERY MODELS:${(rel.deliveryModels||[]).map(upLabel).join(', ')||'—'}${(rel.customFields||[]).map(f=>'\n'+f.name+': '+(f.value||'—')).join('')}
 
 GATE STATUS (${gatesDone}/${gatesTotal})
 ${rel.gates.map(g=>{
@@ -4644,7 +4653,7 @@ ${rel.gates.map(g=>{
 DEFECTS (${STATE.defects.filter(d=>d.releaseId===rid).length} total)
   Blockers:  ${blockers.length}${closedBlk.length?'  (+ '+closedBlk.length+' blocker(s) closed by a recorded decision)':''}
   Deferred:  ${deferred.length}
-${STATE.defects.filter(d=>d.releaseId===rid).map(d=>`  [${d.severity.toUpperCase()}][${d.classification.toUpperCase()}] ${d.title}${d.ticket?' ('+d.ticket+')':''} — ${defectStatusLine(d)}`).join('\n')||'  None logged.'}
+${STATE.defects.filter(d=>d.releaseId===rid).map(d=>`  [${upLabel(d.severity)}][${upLabel(d.classification)}] ${d.title}${d.ticket?' ('+d.ticket+')':''} — ${defectStatusLine(d)}`).join('\n')||'  None logged.'}
 
 ENVIRONMENTS
 ${(rel.envPath||[]).map(env=>{ const e=(rel.environments||{})[env]||{}; return `  ${env}: ${e.version||'—'} [${e.health||'unknown'}]${e.promoted?' — promoted by '+e.promotedBy+' '+e.promotedDate:''}`;}).join('\n')||'  Not configured.'}
@@ -4661,7 +4670,7 @@ ${org} | Generated: ${fmtDate(date)}
 ${'─'.repeat(56)}
 
 RELEASE:         ${rel.name}
-TYPE:            ${rel.type.toUpperCase()} | STATUS: ${rel.status.toUpperCase()}
+TYPE:            ${upLabel(rel.type)} | STATUS: ${rel.status.toUpperCase()}
 TARGET DATE:     ${fmtDate(rel.targetDate)}
 RELEASE MANAGER: ${rel.rm||'—'}
 PIR RAISED BY:   ${pir.raisedBy||'—'}
@@ -4709,7 +4718,7 @@ ${'─'.repeat(50)}
 Release: ${rel.name} | Target: ${fmtDate(rel.targetDate,'TBD')} | Status: ${rel.status.toUpperCase()}
 
 YOUR COMPONENTS
-${(rel.components||[]).map(c=>`  ${c.name} [${c.dm.toUpperCase()}]`).join('\n')||'  No components listed.'}
+${(rel.components||[]).map(c=>`  ${c.name} [${upLabel(c.dm)}]`).join('\n')||'  No components listed.'}
 
 CURRENT GATE: ${nextGate?gateLabel(nextGate)+(nextGate.status==='failed'?'':' — PENDING'):'All gates complete'}
 
@@ -4717,7 +4726,7 @@ ACTIONS REQUIRED FROM TEAMS
 ${nextGate ? (GATE_DEFS[nextGate.id]?.entryCriteria||[]).map(c=>'  □ '+c).join('\n') : '  No pending actions.'}
 
 OPEN BLOCKERS FOR YOUR COMPONENT
-${blockers.length?blockers.map(d=>'  ✕ ['+d.severity.toUpperCase()+'] '+d.title+(d.component?' ('+d.component+')':'')).join('\n'):'  None open.'}
+${blockers.length?blockers.map(d=>'  ✕ ['+upLabel(d.severity)+'] '+d.title+(d.component?' ('+d.component+')':'')).join('\n'):'  None open.'}
 
 FREEZE WINDOW: ${rel.freezeStart?fmtDate(rel.freezeStart)+' to '+fmtDate(rel.freezeEnd):'Not set'}
 ${ctx?'\nNOTES:\n'+ctx:''}`;
@@ -5254,7 +5263,7 @@ function renderPendingScopeItems(){
         <span class="scope-status scope-${s.status}">${s.status.toUpperCase()}</span>
         <button class="tref-del" onclick="window._pendingScopeItems.splice(${i},1);renderPendingScopeItems();" title="Remove">×</button>
       </div>
-      <div class="scope-item-meta">${s.team?`<span>👤 ${escHtml(s.team)}</span>`:''}<span class="badge badge-${s.dm}">${s.dm.toUpperCase()}</span>${s.refs.map(r=>renderTicketRefBadge(r)).join('')}</div>
+      <div class="scope-item-meta">${s.team?`<span>👤 ${escHtml(s.team)}</span>`:''}<span class="badge badge-${s.dm}">${escHtml(upLabel(s.dm))}</span>${s.refs.map(r=>renderTicketRefBadge(r)).join('')}</div>
     </div>
   `).join('');
 }
@@ -5285,7 +5294,7 @@ function renderPlannerScopeItems(rid){
       </div>
       <div class="scope-item-meta">
         ${s.team?`<span>👤 ${escHtml(s.team)}</span>`:''}
-        <span class="badge badge-${s.dm}">${s.dm.toUpperCase()}</span>
+        <span class="badge badge-${s.dm}">${escHtml(upLabel(s.dm))}</span>
         ${s.refs.map(r=>renderTicketRefBadge(r)).join('')}
       </div>
       ${s.notes?`<div style="font-size:11px;color:var(--text3);margin-top:6px;">${escHtml(s.notes)}</div>`:''}
@@ -5646,7 +5655,7 @@ ${org} | ${fmtDate(pir.completedDate||localToday())}
 ${'─'.repeat(60)}
 
 RELEASE:         ${rel.name}
-TYPE:            ${rel.type.toUpperCase()}
+TYPE:            ${upLabel(rel.type)}
 TARGET DATE:     ${fmtDate(rel.targetDate)}
 RELEASE MANAGER: ${rel.rm||'—'}
 ${_pirName} RAISED BY: ${pir.raisedBy||'—'}
@@ -5811,7 +5820,7 @@ function renderCustomLabelsList(){
 function injectCustomLabelsIntoUI(){
   // 1. Release Type dropdown — add custom types
   injectCustomOptions('rel-type', 'type',
-    l => `<option value="custom_${l.id}" data-custom="${l.id}">${l.name}</option>`
+    l => `<option value="custom_${l.id}" data-custom="${l.id}">${escHtml(l.name)}</option>`
   );
 
   // 2. DM buttons in planner — add custom delivery models
@@ -5825,19 +5834,19 @@ function injectCustomLabelsIntoUI(){
       btn.dataset.customDm = l.id;
       btn.dataset.dm = 'custom_'+l.id;
       btn.innerHTML = `<span class="dm-btn-icon" style="font-size:13px;width:22px;height:22px;border-radius:50%;background:${l.bg};display:inline-flex;align-items:center;justify-content:center;color:${l.color};font-weight:700;font-family:var(--mono);flex-shrink:0;">${escHtml(l.name[0])}</span><span class="dm-btn-label">${escHtml(l.name)}</span>`;
-      btn.onclick = () => { btn.classList.toggle('active'); };
+      btn.onclick = () => toggleDM(btn, 'custom_'+l.id);
       dmGrid.appendChild(btn);
     });
   }
 
   // 3. Defect severity dropdown — add custom severity
   injectCustomOptions('def-sev', 'severity',
-    l => `<option value="custom_${l.id}">${l.name}</option>`
+    l => `<option value="custom_${l.id}">${escHtml(l.name)}</option>`
   );
 
   // 4. Defect classification dropdown — add custom classification
   injectCustomOptions('def-class', 'classification',
-    l => `<option value="custom_${l.id}">${l.name}</option>`
+    l => `<option value="custom_${l.id}">${escHtml(l.name)}</option>`
   );
 }
 
@@ -5978,6 +5987,9 @@ function populateSevDropdown(){
   el.innerHTML = _sevScale.map(s => `<option value="${escHtml(s.key)}">${escHtml(s.label)}</option>`).join('');
   // Try to restore previous selection
   if(cur && _sevScale.find(s=>s.key===cur)) el.value = cur;
+  const f = document.getElementById('filter-defect-sev');   // the filter offers the same scale as the form
+  if(f){ const was = f.value; f.innerHTML = '<option value="">All severities</option>' + _sevScale.map(s=>`<option value="${escHtml(s.key)}">${escHtml(s.label)}</option>`).join('') + customLabels.filter(l=>l.category==='severity').map(l=>`<option value="custom_${escHtml(l.id)}">${escHtml(l.name)}</option>`).join(''); f.value = was; if(f.selectedIndex<0) f.value = ''; }
+  injectCustomOptions('def-sev', 'severity', l => `<option value="custom_${l.id}">${escHtml(l.name)}</option>`);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -5994,7 +6006,7 @@ function populateDefectComponents(){
   rel.components.forEach(c => {
     const opt = document.createElement('option');
     opt.value = c.name;
-    opt.textContent = `${c.name} [${c.dm.toUpperCase()}]`;
+    opt.textContent = `${c.name} [${upLabel(c.dm)}]`;
     sel.appendChild(opt);
     // Also auto-set delivery model when component selected
   });
@@ -6057,7 +6069,11 @@ function saveDMConfig(){
   renderPlannerDMGrid();
 }
 
+/** A stored key as people should read it. Labels made in Settings are stored as custom_<id>: show their name, never the id. */
+function customLabelName(v){ if(!/^custom_/.test(String(v))) return null; const l=customLabels.find(x=>'custom_'+x.id===v); return l?l.name:'Removed label'; }
+function upLabel(v){ return String(customLabelName(v)||v||'—').toUpperCase(); }
 function getDMLabel(id){
+  if(customLabelName(id)) return customLabelName(id);
   const dm = _dmConfig.find(d=>d.id===id);
   return dm?.label || id.toUpperCase();
 }
@@ -6112,6 +6128,7 @@ function renderPlannerDMGrid(){
       <span class="dm-btn-label">${escHtml(dm.label)}</span>
     </button>
   `).join('');
+  injectCustomLabelsIntoUI();   // the grid has just been redrawn, so put back the delivery models made in Settings
   // Re-apply any active selections
   STATE.selectedDMs.forEach(id=>{
     const btn = el.querySelector(`[data-dm="${id}"]`);
@@ -6628,6 +6645,11 @@ openModal = function(id){
 //  KEYBOARD SHORTCUTS
 // ═══════════════════════════════════════════════════════
 document.addEventListener('keydown', e=>{
+  if(document.getElementById('obOverlay').style.display!=='none'){
+    if(e.key==='Escape'){ obDismiss(); return; }
+    if(e.key==='ArrowRight'){ obAdvance(); return; }
+    if(e.key==='ArrowLeft'){ obBack(); return; }
+  }
   if(e.key==='Escape'){
     document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
   }
@@ -6920,207 +6942,148 @@ function showContentFileWarnings(warnings){
 // ═══════════════════════════════════════════════════════
 //  SIMULATE WEBHOOK
 // ═══════════════════════════════════════════════════════
+// These are examples. Nothing is connected: a page with no server cannot receive a webhook, so something of yours has to pass the data in (link, pasted JSON or the JS API).
+// They only ever act on a release marked simulated, never on a release the user made.
+const SIM_NAME = 'EXAMPLE Platform Release (simulated)';
 const SIM_SCENARIOS = {
   jira: {
-    sourceLabel: '🟦 Jira — Release Created Event',
-    payload: {
-      event: 'jira:version_released',
-      timestamp: new Date().toISOString(),
-      project: { key:'PLAT', name:'Platform Engineering' },
+    sourceLabel: '🟦 Jira: version created',
+    payload: () => ({
+      webhookEvent: 'jira:version_created',
+      timestamp: Date.now(),
       version: {
         id: '10482',
-        name: 'Q3 Platform Release 2026',
+        name: SIM_NAME,
+        description: 'Example quarterly release: payment gateway v3, mobile biometrics, API rate limiting',
+        archived: false,
         released: false,
-        releaseDate: '2026-09-15',
-        description: 'Q3 quarterly release — payment gateway v3, mobile biometrics, API rate limiting'
+        releaseDate: todayPlus(75)
       },
-      issues_in_version: 47,
-      assignee: 'jane.smith@example.com',
-      deliveryModels: ['cloud','api','mobile'],
-      teams: 'Platform Engineering, Mobile Squad, QA, Security, DevOps'
-    },
-    steps: ['Receiving Jira webhook…','Parsing version payload…','Mapping to release schema…','Ready to import'],
-    result: (p) => `<div style="color:var(--green);font-weight:600;margin-bottom:8px;">✓ Release detected from Jira</div>
-<div><strong>Name:</strong> ${p.version.name}</div>
-<div><strong>Target Date:</strong> 15 Sep 2026</div>
-<div><strong>Issues in scope:</strong> ${p.issues_in_version} tickets</div>
-<div><strong>Project:</strong> ${p.project.name}</div>
-<div><strong>Delivery models:</strong> Cloud, API, Mobile</div>
-<div style="margin-top:8px;padding:6px 8px;background:rgba(16,185,129,0.08);border-radius:4px;font-size:11px;color:var(--accent);">→ Ready to create release record with scope pre-populated</div>`,
-    apply: (p) => ({
-      name: p.version.name,
-      type: 'major',
-      targetDate: '2026-09-15',
-      rm: p.assignee.split('@')[0].replace('.',' '),
-      teams: p.teams,
-      deliveryModels: p.deliveryModels,
-      notes: p.version.description,
-      components: []
-    })
+      added_by_your_integration: {
+        rm: 'Jane Smith (example)',
+        deliveryModels: ['cloud','api','mobile'],
+        teams: 'Platform Engineering, Mobile Squad, QA, Security, DevOps'
+      }
+    }),
+    steps: ['Reading the Jira event…','Reading the version…','Matching it to release fields…','Ready'],
+    result: (p) => `<div style="color:var(--green);font-weight:600;margin-bottom:8px;">✓ New version in Jira</div>
+<div><strong>Name:</strong> ${escHtml(p.version.name)}</div>
+<div><strong>Target date:</strong> ${fmtDate(p.version.releaseDate)}</div>
+<div><strong>Delivery models:</strong> ${p.added_by_your_integration.deliveryModels.map(x=>escHtml(getDMLabel(x))).join(', ')}</div>
+<div class="sim-next">→ Apply adds an example release to the dashboard</div>`
   },
   snow: {
-    sourceLabel: '🟩 ServiceNow — CHG State Changed',
-    payload: {
-      event: 'servicenow:change.state_changed',
-      timestamp: new Date().toISOString(),
+    sourceLabel: '🟩 ServiceNow: change approved',
+    payload: () => ({
+      event: 'change_request.updated',
       change_request: {
-        number: 'CHG3401882',
-        short_description: '[RELEASE] Q3 Platform Release 2026',
-        state: 'approved',
-        previous_state: 'review',
-        approved_by: 'Jane Smith (CAB Chair)',
-        approval_set: new Date().toISOString(),
+        number: 'CHG0030001',
+        short_description: '[RELEASE] ' + SIM_NAME,
+        type: 'normal',
+        state: 'Scheduled',
+        previous_state: 'Authorize',
+        approval: 'approved',
+        approved_by: 'Jane Smith (example CAB chair)',
         risk: 'Moderate',
-        implementation_date: '2026-09-15T20:00:00Z'
+        start_date: todayPlus(75) + ' 20:00:00',
+        end_date: todayPlus(75) + ' 22:00:00'
       },
-      matched_release: 'Q3 Platform Release 2026'
-    },
-    steps: ['Receiving ServiceNow event…','Locating matched release…','Processing CAB approval…','Ready to apply'],
-    result: (p) => `<div style="color:var(--green);font-weight:600;margin-bottom:8px;">✓ CAB Approval received</div>
-<div><strong>CHG Record:</strong> ${p.change_request.number}</div>
-<div><strong>Approved by:</strong> ${p.change_request.approved_by}</div>
-<div><strong>Risk:</strong> ${p.change_request.risk}</div>
-<div><strong>Implementation:</strong> 15 Sep 2026 20:00</div>
-<div><strong>Matched release:</strong> ${p.matched_release}</div>
-<div style="margin-top:8px;padding:6px 8px;background:rgba(16,185,129,0.08);border-radius:4px;font-size:11px;color:var(--accent);">→ Ready to record Go/No-Go gate approval and update release status</div>`,
-    apply: (p) => 'gate_gng'
+      matched_release: SIM_NAME
+    }),
+    steps: ['Reading the ServiceNow event…','Finding the matching release…','Reading the approval…','Ready'],
+    result: (p) => `<div style="color:var(--green);font-weight:600;margin-bottom:8px;">✓ Change approved</div>
+<div><strong>Change:</strong> ${escHtml(p.change_request.number)}, ${escHtml(p.change_request.previous_state)} to ${escHtml(p.change_request.state)}</div>
+<div><strong>Approved by:</strong> ${escHtml(p.change_request.approved_by)}</div>
+<div><strong>Risk:</strong> ${escHtml(p.change_request.risk)}</div>
+<div><strong>Planned start:</strong> ${fmtDate(p.change_request.start_date.slice(0,10))}, ${p.change_request.start_date.slice(11,16)}</div>
+<div class="sim-next">→ Apply passes the Go / No-Go gate on the example release. The decision itself is still recorded by a person in the Go / No-Go wizard</div>`
   },
   pipeline: {
-    sourceLabel: '⚡ CI/CD — Pipeline Build Complete',
-    payload: {
-      event: 'pipeline:build.completed',
+    sourceLabel: '⚡ CI/CD: build complete',
+    payload: () => ({
+      event: 'build.completed',
       timestamp: new Date().toISOString(),
-      pipeline: {
-        id: 'platform-main-2026091501',
-        name: 'platform-main',
-        branch: 'release/q3-2026',
-        build_number: '2026.09.15.1',
-        status: 'success',
-        duration_seconds: 272,
-        triggered_by: 'merge: feature/payment-gateway-v3'
-      },
-      test_results: {
-        total: 1024, passed: 1018, failed: 0, skipped: 6,
-        coverage: '91.3%'
-      },
+      pipeline: { name: 'platform-main', branch: 'release/example', build_number: localToday().replace(/-/g,'.') + '.1', status: 'success', duration_seconds: 272 },
+      test_results: { total: 1024, passed: 1018, failed: 0, skipped: 6, coverage: '91.3%' },
       artifacts: [
         { name:'platform-service', version:'3.0.0-rc1', type:'container' },
         { name:'mobile-app-ios', version:'3.2.0-build.47', type:'ipa' }
       ],
-      matched_release: 'Q3 Platform Release 2026'
-    },
-    steps: ['Receiving pipeline webhook…','Verifying build status…','Parsing test results…','Ready to apply'],
-    result: (p) => `<div style="color:var(--green);font-weight:600;margin-bottom:8px;">✓ Pipeline passed — ${p.pipeline.name}</div>
-<div><strong>Build:</strong> ${p.pipeline.build_number}</div>
+      matched_release: SIM_NAME
+    }),
+    steps: ['Reading the pipeline event…','Checking the build status…','Reading the test results…','Ready'],
+    result: (p) => `<div style="color:var(--green);font-weight:600;margin-bottom:8px;">✓ Build succeeded: ${escHtml(p.pipeline.name)}</div>
+<div><strong>Build:</strong> ${escHtml(p.pipeline.build_number)}</div>
 <div><strong>Duration:</strong> ${Math.floor(p.pipeline.duration_seconds/60)}m ${p.pipeline.duration_seconds%60}s</div>
-<div><strong>Tests:</strong> ${p.test_results.passed}/${p.test_results.total} passed · Coverage ${p.test_results.coverage}</div>
-<div><strong>Artifacts:</strong> ${p.artifacts.map(a=>a.name+' '+a.version).join(', ')}</div>
-<div style="margin-top:8px;padding:6px 8px;background:rgba(16,185,129,0.08);border-radius:4px;font-size:11px;color:var(--accent);">→ Ready to mark Dev Complete gate as Passed and update DEV environment version</div>`,
-    apply: (p) => 'gate_dev'
+<div><strong>Tests:</strong> ${p.test_results.passed} passed, ${p.test_results.failed} failed, ${p.test_results.skipped} skipped · Coverage ${escHtml(p.test_results.coverage)}</div>
+<div><strong>Artifacts:</strong> ${p.artifacts.map(a=>escHtml(a.name+' '+a.version)).join(', ')}</div>
+<div class="sim-next">→ Apply passes the Development Complete gate on the example release and sets its DEV version</div>`
   }
 };
 
-let _simPending = null;
+let _simPending = null, _simTimer = null;
 
 function runSimulation(scenarioId){
   const scenario = SIM_SCENARIOS[scenarioId];
   if(!scenario) return;
-  _simPending = { scenarioId, scenario };
+  clearTimeout(_simTimer);   // choosing another example stops the one still playing
+  const payload = scenario.payload(), $ = id => document.getElementById(id);
+  _simPending = null;
+  $('sim-display').style.display = 'block';
+  $('sim-action-bar').style.display = 'none';
+  $('sim-applied-msg').style.display = 'none';
+  $('sim-apply-btn').disabled = false;
+  $('sim-source-label').textContent = scenario.sourceLabel;
+  $('sim-payload').textContent = '';
+  $('sim-result').innerHTML = '';
+  $('sim-arrow').textContent = '→';
+  $('sim-arrow').style.color = 'var(--text3)';
+  $('sim-status').textContent = '';
+  Object.keys(SIM_SCENARIOS).forEach(id=>{ const b=$('sim-btn-'+id); if(b) b.style.borderColor = id===scenarioId?'var(--accent)':''; });
 
-  // Reset UI
-  const display = document.getElementById('sim-display');
-  const actionBar = document.getElementById('sim-action-bar');
-  const appliedMsg = document.getElementById('sim-applied-msg');
-  const applyBtn = document.getElementById('sim-apply-btn');
-  display.style.display = 'block';
-  actionBar.style.display = 'none';
-  if(appliedMsg) appliedMsg.style.display='none';
-  document.getElementById('sim-source-label').textContent = scenario.sourceLabel;
-  document.getElementById('sim-payload').textContent = '';
-  document.getElementById('sim-result').innerHTML = '';
-  document.getElementById('sim-arrow').style.color = 'var(--text3)';
-  document.getElementById('sim-status').textContent = '';
-
-  // Typewriter effect for payload
-  const payloadStr = JSON.stringify(scenario.payload, null, 2);
-  let i = 0;
-  const el = document.getElementById('sim-payload');
-  const typeInterval = setInterval(()=>{
-    el.textContent = payloadStr.slice(0, i += Math.floor(Math.random()*6)+3);
-    el.scrollTop = el.scrollHeight;
-    if(i >= payloadStr.length){
-      el.textContent = payloadStr;
-      clearInterval(typeInterval);
-      runSimSteps(scenario);
-    }
-  }, 16);
-
-  // Highlight active button
-  ['jira','snow','pipeline'].forEach(id=>{
-    const btn = document.getElementById('sim-btn-'+id);
-    if(btn) btn.style.borderColor = id===scenarioId?'var(--accent)':'';
-  });
+  const text = JSON.stringify(payload, null, 2), el = $('sim-payload');
+  let i = 0, step = 0;
+  const typeOn = ()=>{
+    i += 6; el.textContent = text.slice(0, i); el.scrollTop = el.scrollHeight;
+    if(i < text.length){ _simTimer = setTimeout(typeOn, 16); return; }
+    el.scrollTop = 0; $('sim-arrow').style.color = 'var(--amber)'; $('sim-status').style.color = 'var(--amber)'; nextStep();
+  };
+  const nextStep = ()=>{
+    if(step < scenario.steps.length){ $('sim-status').textContent = scenario.steps[step++]; _simTimer = setTimeout(nextStep, 600); return; }
+    $('sim-arrow').textContent = '✓'; $('sim-arrow').style.color = 'var(--green)';
+    $('sim-status').textContent = 'Processed'; $('sim-status').style.color = 'var(--green)';
+    $('sim-result').innerHTML = scenario.result(payload);
+    $('sim-action-bar').style.display = 'block';
+    _simPending = { scenarioId, payload };
+  };
+  typeOn();
 }
 
-function runSimSteps(scenario){
-  const arrow = document.getElementById('sim-arrow');
-  const status = document.getElementById('sim-status');
-  const result = document.getElementById('sim-result');
-  const actionBar = document.getElementById('sim-action-bar');
-  arrow.style.color = 'var(--amber)';
-  let step = 0;
-  const stepInterval = setInterval(()=>{
-    status.textContent = scenario.steps[step]||'';
-    status.style.color = 'var(--amber)';
-    step++;
-    if(step >= scenario.steps.length){
-      clearInterval(stepInterval);
-      setTimeout(()=>{
-        arrow.textContent = '✓';
-        arrow.style.color = 'var(--green)';
-        status.textContent = 'Processed';
-        status.style.color = 'var(--green)';
-        result.innerHTML = scenario.result(scenario.payload);
-        actionBar.style.display = 'block';
-      }, 300);
-    }
-  }, 600);
+/** The example release, made the first time it is needed. */
+function simulatedRelease(){
+  let rel = STATE.releases.find(r=>r.simulated), made = false;
+  if(!rel){
+    const p = SIM_SCENARIOS.jira.payload();
+    rel = releaseFromData({ name:p.version.name, type:'major', targetDate:p.version.releaseDate, notes:p.version.description, ...p.added_by_your_integration }).rel;
+    rel.simulated = true; STATE.releases.push(rel); made = true;
+  }
+  return { rel, made };
 }
 
 function applySimulation(){
   if(!_simPending) return;
-  const { scenarioId, scenario } = _simPending;
-  const applyData = scenario.apply(scenario.payload);
-  const btn = document.getElementById('sim-apply-btn');
-  const msg = document.getElementById('sim-applied-msg');
-
-  if(typeof applyData === 'object' && applyData.name){
-    // Import as a new release
-    const type = applyData.type||'major';
-    const gateKeys = getGatesForRelease({type});
-    const gates = gateKeys.map(k=>({id:k,status:'not-started',signedBy:'',signDate:'',notes:'',checklist:{entry:[],exit:[]}}));
-    const envPath = ['DEV','SIT','UAT','PRE-PROD','PROD'];
-    const rel = { id:uid(), ...applyData, rag:'green', status:'planning', freezeStart:'', freezeEnd:'',
-      stakeholders:'', constraints:'', deliveryModels:applyData.deliveryModels||[],
-      components:[], envPath, gates, scopeItems:[], goldenThread:[], risks:[], runbook:[], dependencies:[], commsLog:[],
-      pir:{completedBy:'',completedDate:'',role:'',raisedBy:'',summary:'',customerImpact:'',techDebt:'',improvements:[],signedOff:false},
-      retro:{wentWell:[],didntWork:[],actions:[]}, created:new Date().toISOString(), updated:new Date().toISOString()
-    };
-    STATE.releases.push(rel); persistState(); updateBadges();
-    showToast(`Release "${applyData.name}" imported from ${scenarioId.toUpperCase()} simulation.`,'success',4000);
-  } else if(applyData === 'gate_gng'){
-    const rel = STATE.releases[0];
-    if(rel){ const gate=rel.gates.find(g=>g.id==='gng'); if(gate){gate.status='passed';gate.signedBy='CAB Chair — Jane Smith';gate.signDate=localToday();rel.status='go';rel.updated=new Date().toISOString();persistState();} }
-    showToast('Go/No-Go gate updated from ServiceNow CHG approval.','success',4000);
-  } else if(applyData === 'gate_dev'){
-    const rel = STATE.releases[0];
-    if(rel){ const gate=rel.gates.find(g=>g.id==='dev-complete'); if(gate){gate.status='passed';gate.signedBy='CI/CD Pipeline (automated)';gate.signDate=localToday();} const env=rel.environments?.DEV||{}; env.version='3.0.0-rc1'; env.health='healthy'; rel.updated=new Date().toISOString(); persistState(); }
-    showToast('Dev Complete gate marked passed from CI/CD pipeline event.','success',4000);
-  }
-
-  if(btn) btn.disabled=true;
-  if(msg) msg.style.display='inline';
+  const { scenarioId, payload } = _simPending, { rel, made } = simulatedRelease();
+  const pass = (id, by, notes) => { const g = rel.gates.find(x=>x.id===id); if(g) Object.assign(g, {status:'passed', signedBy:by, signDate:localToday(), notes}); };
+  let msg = made ? `"${rel.name}" added. ` : '';
+  if(scenarioId==='jira') msg = made ? `"${rel.name}" added to the dashboard. Delete it there when you have finished.` : 'The example release is already on the dashboard.';
+  else if(scenarioId==='snow'){ pass('gng', payload.change_request.approved_by, 'Example approval '+payload.change_request.number); msg += 'Go / No-Go gate passed on the example release.'; }
+  else if(scenarioId==='pipeline'){ pass('dev-complete', 'CI/CD pipeline (example)', 'Example build '+payload.pipeline.build_number); rel.environments.DEV = Object.assign({}, rel.environments.DEV, {version:payload.artifacts[0].version, health:'healthy'}); msg += 'Development Complete gate passed and DEV version set on the example release.'; }
+  rel.updated = new Date().toISOString();
+  persistState();
   refreshDashboard();
+  document.getElementById('sim-apply-btn').disabled = true;
+  document.getElementById('sim-applied-msg').style.display = 'inline';
+  showToast(msg, 'success', 6000);
 }
 
 // ── Reg panel toggle ──
@@ -7204,40 +7167,40 @@ let obStep = 0;
 const obSteps = [
   { target:'#tab-btn-dashboard', arrow:'arrow-top',
     title:'Dashboard — your release control centre',
-    body:'All active releases appear here with RAG status, open blockers, upcoming gates and DORA metrics. The 📋 Guidance button in the header shows your regulatory content status. Use the ↺ Refresh button to update KPIs after making changes.' },
+    body:'Every release appears here with its RAG status, readiness score and next gate, alongside open blockers, gates due in the next 14 days and your DORA metrics. The 🚦 button opens the Go / No-Go wizard. The 📋 Guidance button in the header shows your regulatory content status.' },
   { target:'#tab-btn-planner', arrow:'arrow-top',
     title:'New Release — plan with full traceability',
     body:'Name your release, pick type and delivery models (Cloud, API, Mobile, Legacy, DI2, CWA, Pilot…). Build a scope register with tracking references from 12 tools. Add the Golden Thread for portfolio traceability. Log risks (Likelihood × Impact scoring), build a step-by-step deployment runbook, and set release dependencies — all before saving.' },
   { target:'#tab-btn-gates', arrow:'arrow-top',
     title:'Quality Gates — entry, exit and sign-off',
-    body:'Up to 8 gates generated automatically based on release type — Emergency gets a compressed 4-gate process. Each gate has entry/exit checklists, required evidence, delivery-model-specific guidance, and formal sign-off. The Intelligence engine flags incomplete criteria and open blockers before you attempt sign-off.' },
+    body:'Up to 8 gates generated automatically based on release type — Emergency gets a compressed 4-gate process. Each gate has entry/exit checklists, required evidence, delivery-model-specific guidance, and formal sign-off. Each gate shows which criteria are not ticked, and every sign-off needs a name and a date. A waiver or a failure also needs a reason.' },
   { target:'#tab-btn-defects', arrow:'arrow-top',
     title:'Defect Triage — enriched classification',
-    body:'Log defects with type (Bug/Regression/Security/Data…), severity and priority as separate fields, source (Internal/Regression/External), team responsible, component (auto-populated from the release), environment found in, and tracking references. The AI auto-suggests severity and classification as you type. Custom severity scales (1–5, S1–S4, Blocker/Critical…) are configurable in Settings.' },
+    body:'Log defects with type (Bug/Regression/Security/Data…), severity and priority as separate fields, source (Internal/Regression/External), team responsible, component (auto-populated from the release), environment found in, and tracking references. Built-in keyword rules suggest severity and classification as you type, and never overwrite a choice you have made. Custom severity scales (1–5, S1–S4, Blocker/Critical…) are configurable in Settings.' },
   { target:'#tab-btn-environments', arrow:'arrow-top',
     title:'Environments — promotion pipeline and drift detection',
-    body:'Track version and health across DEV → SIT → UAT → PRE-PROD → PROD. Promote with a click, record who promoted and when. The Intelligence engine warns about config drift, skipped environments, active freeze windows, and mobile app store timing.' },
+    body:'Track version and health across DEV → SIT → UAT → PRE-PROD → PROD. Promote with a click, record who promoted and when. You are warned before promoting if an earlier environment was skipped or a change freeze is active. Promoting PROD offers to start hypercare.' },
   { target:'#tab-btn-reports', arrow:'arrow-top',
     title:'Reports — five audience-tailored outputs',
-    body:'Generate paste-ready reports for five audiences: Executive (RAG + go/no-go recommendation), Account Executive (customer impact + comms), Release Manager (full detail), Team (component actions), and PIR Document (formal post-implementation review with scope, outcomes, gate summary and sign-off). One click to copy.' },
+    body:'Generate paste-ready reports for five audiences: Executive (RAG, gates, blockers and the Go / No-Go position), Account Executive (customer impact + comms), Release Manager (full detail), Team (component actions), and PIR Document (formal post-implementation review with scope, outcomes, gate summary and sign-off). One click to copy.' },
   { target:'#tab-btn-calendar', arrow:'arrow-top',
     title:'Calendar — blackout periods and release visibility',
-    body:'Monthly calendar showing release target dates alongside six types of blackout period: Change Freeze, Financial Reporting, System Maintenance, Bank / Public Holidays (UK 2026–27 pre-loaded), Offshore Team Unavailable, and Exception / Agreed Overtime windows. Releases landing on blackout periods are flagged with a warning. Add any country\'s holidays with the Affected Teams field for onshore / offshore coordination.' },
+    body:'Monthly calendar showing release target dates alongside six types of blackout period: Change Freeze, Financial Reporting, System Maintenance, Bank / Public Holidays (England and Wales 2026 and 2027 pre-loaded), Offshore Team Unavailable, and Exception / Agreed Overtime windows. Releases landing on blackout periods are flagged with a warning. Add any country\'s holidays with the Affected Teams field for onshore / offshore coordination.' },
   { target:'#tab-btn-integration', arrow:'arrow-top',
     title:'Integration Hub — connect your toolchain',
-    body:'Paste/import JSON releases from any pipeline, pre-fill via URL parameters, or call window.RMTool from automation scripts. Generate paste-ready Jira version records, ADO work items, ServiceNow CHG records, Confluence release notes pages, and Slack/Teams comms (pre-release, go-live, rollback). Full schema reference included.' },
+    body:'Paste/import JSON releases from any pipeline, pre-fill via URL parameters, or call window.RMTool from automation scripts. Generate paste-ready Jira version records, ADO work items, ServiceNow CHG records, Confluence release notes pages, and Slack/Teams comms (pre-release, go-live, rollback). You can also try three webhook examples, which only touch a simulated release.' },
   { target:'#tab-btn-reference', arrow:'arrow-top',
     title:'Reference — frameworks, glossary and custom labels',
-    body:'ITIL 4, DORA Four Keys, SAFe, DevOps patterns and regulatory context (EU DORA Art. 9, FCA PS21/3). The Glossary has three tabs: Standard (60+ terms), Platform (Jira, ServiceNow, ADO), and My Organisation (add your own). In Settings, create Custom Labels with your own names, colours and categories — they appear throughout the tool.' },
+    body:'ITIL 4, DORA metrics, SAFe, DevOps patterns and regulatory context (EU DORA Art. 9, FCA PS21/3). The Glossary has three tabs: Standard, Platform (Jira, ServiceNow, ADO) and My Organisation (add your own). In Settings, create Custom Labels for release types, delivery models, severities and classifications. They join the matching lists and their names carry through to reports.' },
   { target:'#tab-btn-retrospective', arrow:'arrow-top',
     title:'Retrospective — team reflection',
-    body:'The Retrospective tab is for the team: what went well, what didn\'t work, and improvement actions for the next release. It feeds directly into the Scope Review and PIR tabs.' },
+    body:'The Retrospective tab is for the team: what went well, what didn\'t work, and improvement actions for the next release. What went well and what didn\'t work carry straight into the PIR.' },
   { target:'#tab-btn-scope-review', arrow:'arrow-top',
     title:'Scope Review — delivery vs plan',
-    body:'Scope Review shows every change included in the release as a table — with tracking references (Jira, ADO, ServiceNow etc.), status (Included/Deferred/Excluded), team and the golden thread chain. Copy to clipboard pastes directly into Excel or Confluence.' },
+    body:'Scope Review shows every change you recorded in the planner as a table — with tracking references (Jira, ADO, ServiceNow etc.), status (Included/Deferred/Excluded), team and the golden thread chain. Copy to clipboard pastes directly into Excel or Confluence.' },
   { target:'#tab-btn-pir', arrow:'arrow-top',
     title:'PIR — formal sign-off document',
-    body:'The PIR (Post Implementation Review) tab is the formal governance document. It includes executive summary, customer impact, tech debt, improvement actions, gate sign-off summary, and a formal sign-off that marks the release as closed. The name "PIR" is fully configurable in Settings — rename to AAR, Post Mortem, Release Review or anything your organisation uses.' },
+    body:'The PIR (Post Implementation Review) tab is the formal governance document. It includes an executive summary, a communications log, customer impact, tech debt, improvement actions, gate sign-off summary, and a formal sign-off that marks the release as closed. The name "PIR" is fully configurable in Settings — rename to AAR, Post Mortem, Release Review or anything your organisation uses.' },
   { target:'#themeToggleBtn', arrow:'arrow-top', isLast:true,
     title:'Theme, accessibility and settings',
     body:'☀/🌙 toggle dark/light mode (Alt+T). ♿ opens accessibility — text scale 85–145%, high contrast. Settings contains: organisation profile, custom labels builder, custom severity scale with industry presets, framework content source URL (points to your GitHub or org CDN for automatic guidance updates), and JSON export/import.' }
@@ -7245,6 +7208,8 @@ const obSteps = [
 
 function startTour(){
   obStep = 0;
+  document.getElementById('tocPanel')?.classList.remove('open');
+  document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
   document.getElementById('obOverlay').style.display = 'block';
   // Build dots
   const dotsEl = document.getElementById('obDots');
@@ -7263,23 +7228,31 @@ function obRender(){
     const d = document.getElementById('obDot'+i);
     if(d) d.classList.toggle('active', i===obStep);
   });
-  // Position highlight + tip
-  setTimeout(()=>{
-    const target = document.querySelector(step.target);
-    if(!target){ obAdvance(); return; }
-    const rect = target.getBoundingClientRect();
-    const pad  = 5;
-    const hl   = document.getElementById('obHighlight');
-    hl.style.cssText = `top:${rect.top-pad}px;left:${rect.left-pad}px;width:${rect.width+pad*2}px;height:${rect.height+pad*2}px;`;
-    const tip    = document.getElementById('obTip');
-    const tipW   = 320;
-    const tipTop = Math.min(rect.bottom + pad + 14, window.innerHeight - 220);
-    const tipLeft = Math.max(10, Math.min(rect.left, window.innerWidth - tipW - 10));
-    tip.style.cssText = `top:${Math.max(10,tipTop)}px;left:${tipLeft}px;width:${tipW}px;`;
-    tip.className = 'ob-tip ' + (step.arrow||'arrow-top');
-    target.scrollIntoView({ behavior:'smooth', block:'nearest' });
-  }, 180);
+  document.getElementById('obBack').style.visibility = obStep ? 'visible' : 'hidden';
+  const tab = /^#tab-btn-(.+)$/.exec(step.target);
+  if(tab) switchTab(tab[1]);   // show the tab being described behind the tip
+  window.scrollTo(0, 0);
+  const target = document.querySelector(step.target);
+  if(!target){ obAdvance(); return; }
+  target.scrollIntoView({ block:'nearest', inline:'center' });   // first bring it into view, then measure it
+  obPlace();
+  document.getElementById('obNext').focus({ preventScroll:true });
 }
+
+/** Put the highlight on the button and the tip beside it. Runs again if the window changes size or the button bar scrolls. */
+function obPlace(){
+  const step = obSteps[obStep], target = step && document.querySelector(step.target);
+  if(!target || document.getElementById('obOverlay').style.display==='none') return;
+  const r = target.getBoundingClientRect(), pad = 5, tip = document.getElementById('obTip'), w = Math.min(320, window.innerWidth-20);
+  document.getElementById('obHighlight').style.cssText = `top:${r.top-pad}px;left:${r.left-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px;`;
+  const left = Math.max(10, Math.min(r.left, window.innerWidth-w-10));
+  tip.className = 'ob-tip arrow-top';
+  tip.style.cssText = `left:${left}px;width:${w}px;--ob-arrow:${Math.max(12, Math.min(r.left+r.width/2-left-6, w-26))}px;`;
+  tip.style.top = Math.max(10, Math.min(r.bottom+pad+14, window.innerHeight-tip.offsetHeight-10))+'px';
+}
+window.addEventListener('resize', obPlace);
+document.addEventListener('scroll', obPlace, true);
+function obBack(){ if(obStep){ obStep--; obRender(); } }
 
 function obAdvance(){
   obStep++;
@@ -7289,6 +7262,7 @@ function obAdvance(){
 
 function obDismiss(){
   document.getElementById('obOverlay').style.display = 'none';
+  switchTab('dashboard');
   try{ localStorage.setItem(OB_KEY, '1'); }catch(e){}
 }
 
@@ -7755,37 +7729,56 @@ function getExportTemplate(){
   return { name:'', type:'minor', targetDate:'', rm:'', teams:'', deliveryModels:[], notes:'' };
 }
 
+const RELEASE_TYPES = ['major','minor','patch','emergency','pilot','feature'], RELEASE_STATUSES = ['planning','in-progress','go','no-go','hypercare','closed'];
+/** Force the parts of a release that screens loop over into the right shape. One wrong field must never stop the dashboard drawing. */
+function repairRelease(r){
+  const list = v => Array.isArray(v)?v:(typeof v==='string'&&v.trim()?v.split(',').map(x=>x.trim()).filter(Boolean):[]);
+  r.name = String(r.name||'Untitled release'); r.type = String(r.type||'minor');
+  r.deliveryModels = list(r.deliveryModels).filter(x=>typeof x==='string');
+  r.components = (Array.isArray(r.components)?r.components:[]).map(c=>typeof c==='string'?{name:c}:c).filter(c=>c&&c.name).map(c=>({...c, id:c.id||uid(), name:String(c.name), dm:String(c.dm||r.deliveryModels[0]||'cloud')}));
+  const path = list(r.envPath).filter(x=>['DEV','SIT','UAT','PRE-PROD','PROD'].includes(x)); if(!Array.isArray(r.envPath)) r.envPath = path.length?path:['DEV','SIT','UAT','PRE-PROD','PROD'];
+  if(!r.environments || typeof r.environments!=='object') r.environments = {};
+  if(!Array.isArray(r.gates)) r.gates = getGatesForRelease(r).map(k=>({id:k,status:'not-started',signedBy:'',signDate:'',notes:'',outcome:'',checklist:{entry:[],exit:[]}}));
+  if(!r.retro) r.retro = {wentWell:[],didntWork:[],actions:[]};
+  ['scopeItems','goldenThread','risks','runbook','dependencies','commsLog','customFields'].forEach(k=>{ if(!Array.isArray(r[k])) r[k]=[]; });
+  return r;
+}
+/** Build a release from outside data: a paste, the JS API or a webhook example. Returns the release and anything that was left out, so nothing is dropped silently. */
+function releaseFromData(d){
+  if(!d || typeof d!=='object' || Array.isArray(d)) throw new Error('Expected one release object, for example {"name":"Q2 Release"}.');
+  const left = [], text = k => d[k]==null?'':String(d[k]);
+  const pick = (k, ok, fallback) => { if(d[k]==null||d[k]==='') return fallback; if(ok(d[k])) return d[k]; left.push(k+' "'+String(d[k]).slice(0,40)+'"'); return fallback; };
+  const rel = repairRelease({
+    id:uid(), name:text('name')||'Imported Release', type:pick('type',v=>RELEASE_TYPES.includes(v),'minor'), rag:'green', status:pick('status',v=>RELEASE_STATUSES.includes(v),'planning'),
+    targetDate:pick('targetDate',v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v)),''), freezeStart:'', freezeEnd:'',
+    rm:text('rm'), teams:Array.isArray(d.teams)?d.teams.join(', '):text('teams'), stakeholders:text('stakeholders'), constraints:text('constraints'), notes:text('notes'),
+    deliveryModels:d.deliveryModels, components:d.components, envPath:null,
+    pir:{completedBy:'',completedDate:'',role:'',raisedBy:'',summary:'',customerImpact:'',techDebt:'',improvements:[],signedOff:false},
+    created:new Date().toISOString(), updated:new Date().toISOString()
+  });
+  if(d.envPath!=null){ const ok = (Array.isArray(d.envPath)?d.envPath:String(d.envPath).split(',')).map(x=>String(x).trim()).filter(x=>rel.envPath.includes(x)); if(ok.length) rel.envPath = ok; else left.push('envPath'); }
+  const known = getEnabledDMs().map(x=>x.id); rel.deliveryModels = rel.deliveryModels.filter(x=>known.includes(x)||customLabelName(x)||(left.push('delivery model "'+x.slice(0,40)+'"'),false));
+  rel.environments = Object.fromEntries(rel.envPath.map(e=>[e,{version:'',health:'unknown',promoted:false,promotedBy:'',promotedDate:''}]));
+  return {rel, left};
+}
+
 function importPastedRelease(){
   const raw = document.getElementById('int-paste-input').value.trim();
   const res = document.getElementById('int-paste-result');
   try{
-    const d = JSON.parse(raw);
-    const name = d.name||'Imported Release';
-    const type = d.type||'minor';
-    const gateKeys = getGatesForRelease({type});
-    const gates = gateKeys.map(k=>({id:k,status:'not-started',signedBy:'',signDate:'',notes:'',outcome:'',checklist:{entry:[],exit:[]}}));
-    const envPath = d.envPath||['DEV','SIT','UAT','PRE-PROD','PROD'];
-    const rel = {
-      id:uid(), name, type, rag:'green', status: d.status||'planning',
-      targetDate: d.targetDate||'', freezeStart:'', freezeEnd:'',
-      rm: d.rm||'', teams: d.teams||'', stakeholders: d.stakeholders||'',
-      constraints: d.constraints||'', notes: d.notes||'',
-      deliveryModels: d.deliveryModels||[], components: d.components||[],
-      envPath, gates,
-      environments: Object.fromEntries(envPath.map(e=>[e,{version:'',health:'unknown',promoted:false}])),
-      retro:{wentWell:[],didntWork:[],actions:[]},
-      created: new Date().toISOString(), updated: new Date().toISOString()
-    };
+    const {rel, left} = releaseFromData(JSON.parse(raw)), name = rel.name;
     STATE.releases.push(rel);
     persistState(); updateBadges();
     res.style.display='block';
-    res.textContent = `✓ "${name}" imported successfully.`;
+    res.style.color = left.length?'var(--amber)':'var(--green)';
+    res.textContent = `✓ "${name}" imported${left.length?'. Not recognised, so left out: '+left.join(', ')+'.':' successfully.'}`;
     showToast(`Release "${name}" imported.`,'success',3000);
+    if(left.length) return;   // stay here so the message can be read
     setTimeout(()=>switchTab('dashboard'),1200);
   } catch(e){
     res.style.display='block';
     res.style.color='var(--red)';
-    res.textContent = 'Error: Invalid JSON. ' + e.message;
+    res.textContent = 'Not imported. ' + (e instanceof SyntaxError?'That is not valid JSON: ':'') + e.message;
   }
 }
 
@@ -7803,8 +7796,10 @@ function applyURLParams(manual=false){
   if(p.get('rm') && rmEl) rmEl.value = p.get('rm');
   const teamsEl = document.getElementById('rel-teams');
   if(p.get('teams') && teamsEl) teamsEl.value = p.get('teams');
+  const notesEl = document.getElementById('rel-notes');
+  if(p.get('notes') && notesEl) notesEl.value = p.get('notes');
   if(p.get('dm')){
-    const dms = p.get('dm').split(',');
+    const dms = p.get('dm').split(',').map(x=>x.trim()).filter(x=>getEnabledDMs().some(g=>g.id===x)||customLabelName(x));
     document.querySelectorAll('.dm-btn').forEach(b=>{ if(dms.includes(b.dataset.dm)) b.classList.add('active'); });
     STATE.selectedDMs = dms;
     renderDMGuidance();
@@ -7820,44 +7815,46 @@ function generateJiraOutput(){
   const jiraEl = document.getElementById('int-jira-output');
   const adoEl  = document.getElementById('int-ado-output');
   if(!rel){ if(jiraEl) jiraEl.textContent='Select a release above.'; return; }
-  const dms = (rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—';
+  const dms = (rel.deliveryModels||[]).map(upLabel).join(', ')||'—';
   if(jiraEl) jiraEl.textContent =
-`=== JIRA VERSION / RELEASE ===
+`=== JIRA VERSION (Releases > Create version) ===
 Name:         ${rel.name}
-Type:         ${rel.type.toUpperCase()}
-Release Date: ${rel.targetDate||'TBD'}
-Status:       ${rel.status.toUpperCase()}
+Start date:   [Date work starts]
+Release date: ${rel.targetDate||'TBD'}
+Driver:       ${rel.rm||'[Release Manager]'}
 Description:  ${rel.notes||'—'}
-Fix Version:  Create in Project Settings > Versions > Add Version
-Delivery:     ${dms}
+Status:       ${['hypercare','closed'].includes(rel.status)?'Released':'Unreleased'}
 
-JIRA RELEASE ISSUE (copy to new Epic or Release ticket)
-Summary:    [RELEASE] ${rel.name}
-Labels:     release, ${rel.type}
-Components: ${(rel.components||[]).map(c=>c.name).join(', ')||'—'}
-Assignee:   ${rel.rm||'—'}
-Due Date:   ${rel.targetDate||'TBD'}
+=== JIRA WORK ITEM (optional: an Epic to track the release) ===
+Summary:      [RELEASE] ${rel.name}
+Work type:    Epic
+Assignee:     ${rel.rm||'—'}
+Due date:     ${rel.targetDate||'TBD'}
+Fix versions: ${rel.name}
+Components:   ${(rel.components||[]).map(c=>c.name).join(', ')||'—'}
+Labels:       release, ${upLabel(rel.type).toLowerCase().replace(/\s+/g,'-')}
 Description:
 ${rel.notes||'No description provided.'}
 
-Gate Status: ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length}/${rel.gates.length} gates complete`;
+Delivery models: ${dms}
+Gate status: ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length}/${rel.gates.length} gates passed or waived`;
 
   if(adoEl) adoEl.textContent =
 `=== AZURE DEVOPS RELEASE WORK ITEM ===
 Title:        [RELEASE] ${rel.name}
 Work Item Type: Feature
-Iteration:    [Your Team]\\[Current Sprint]
-Area Path:    [Your Project]\\Releases
+Iteration Path: [Project]\\[Iteration]
+Area Path:    [Project]\\[Area]
 Assigned To:  ${rel.rm||'[Release Manager]'}
 Target Date:  ${rel.targetDate||'TBD'}
-State:        ${rel.status==='planning'?'New':rel.status==='closed'?'Closed':'Active'}
+State:        ${rel.status==='planning'?'New':rel.status==='closed'?'Closed':'Active'}   (Agile process names: Scrum and custom processes differ)
 
 Description (paste into ADO Description field):
 ${rel.notes||'No description.'}
 
 Delivery Models: ${dms}
 Components: ${(rel.components||[]).map(c=>c.name).join(' | ')||'—'}
-Gate Progress: ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length} of ${rel.gates.length} complete`;
+Gate Progress: ${rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length} of ${rel.gates.length} passed or waived`;
 }
 
 function runbookLines(rel, types){ return (rel.runbook||[]).filter(s=>types.includes(s.type)&&s.description).map((s,i)=>'\n  '+(i+1)+'. '+s.description+(s.owner?' ('+s.owner+')':'')).join(''); }
@@ -7884,29 +7881,32 @@ category:          Software
 justification:     ${rel.notes?.substring(0,200)||'Release as planned.'}
 implementation_plan: ${runbookLines(rel,['pre','deploy','verify'])||'[No runbook steps recorded: add them in the Release Planner]'}
 backout_plan:      ${runbookLines(rel,['rollback'])||rel.gngDecision?.rollback||(rel.deliveryModels?.includes('cloud')?'Redeploy previous revision via CI/CD pipeline.':rel.deliveryModels?.includes('legacy')?'Restore pre-deployment DB snapshot; redeploy previous WAR/EAR.':'See delivery-model specific rollback runbook.')}
+risk_impact_analysis: ${(rel.risks||[]).map((r,i)=>'\n  '+(i+1)+'. '+r.description+' (likelihood '+r.likelihood+', impact '+r.impact+', score '+r.score+', '+r.status+')'+(r.mitigation?' Mitigation: '+r.mitigation:'')).join('')||'[No risks recorded: add them in the Release Planner]'}
 test_plan:         ${rel.gates.filter(g=>['sit','uat','preprod'].includes(g.id)).map(g=>(GATE_DEFS[g.id]?.name||g.id)+' ('+g.status.replace('-',' ')+')').join(', ')||'[No test gates in this release type]'}`;
 
-  const defectLines = keep => STATE.defects.filter(d=>d.releaseId===rid&&keep(d)).map(d=>'* ['+d.severity.toUpperCase()+']['+d.classification.toUpperCase()+'] '+d.title+' — '+defectStatusLine(d)+(d.waiver?' — '+d.waiver:'')).join('\n');
+  // Confluence wiki markup: hN. headings, * bullets and its own (/) (x) (!) (?) icons. Square and curly brackets mean links and macros there, so they are escaped in anything typed.
+  const wiki = s => String(s==null?'':s).replace(/([\[\]{}|])/g,'\\$1');
+  const defectLines = keep => STATE.defects.filter(d=>d.releaseId===rid&&keep(d)).map(d=>'* *'+wiki(upLabel(d.severity))+', '+wiki(upLabel(d.classification))+':* '+wiki(d.title)+' — '+wiki(defectStatusLine(d))+(d.waiver?' — '+wiki(d.waiver):'')).join('\n');
   if(confEl) confEl.textContent =
-`= ${rel.name} — Release Notes =
-Status: ${rel.status.toUpperCase()} | RAG: ${rel.rag.toUpperCase()} | Date: ${fmtDate(rel.targetDate,'TBD')}
-Release Manager: ${rel.rm||'—'} | Teams: ${rel.teams||'—'}
+`h1. ${wiki(rel.name)}: Release Notes
+*Status:* ${rel.status.toUpperCase()} | *RAG:* ${rel.rag.toUpperCase()} | *Date:* ${fmtDate(rel.targetDate,'TBD')}
+*Release Manager:* ${wiki(rel.rm)||'—'} | *Teams:* ${wiki(rel.teams)||'—'}
 
-== Overview ==
-${rel.notes||'No overview provided.'}
+h2. Overview
+${wiki(rel.notes)||'No overview provided.'}
 
-== Scope ==
-Delivery models: ${(rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—'}
-Components:
-${(rel.components||[]).map(c=>'* '+c.name+' ['+c.dm.toUpperCase()+']').join('\n')||'* No components listed'}
+h2. Scope
+*Delivery models:* ${(rel.deliveryModels||[]).map(d=>wiki(getDMLabel(d))).join(', ')||'—'}
+*Components:*
+${(rel.components||[]).map(c=>'* '+wiki(c.name)+' ('+wiki(getDMLabel(c.dm))+')').join('\n')||'* No components listed'}
 
-== Gate Summary ==
-${rel.gates.map(g=>{ const d=GATE_DEFS[g.id]||{}; const icon=g.status==='passed'?'(/)':g.status==='waived'?'(~)':g.status==='failed'?'(x)':'(?)'; return `${icon} Gate ${d.number||'?'}: ${d.name||g.id} — ${g.status.toUpperCase()}${g.signedBy?' | '+g.signedBy+' '+fmtDate(g.signDate):''}`;}).join('\n')}
+h2. Gate Summary
+${rel.gates.map(g=>{ const d=GATE_DEFS[g.id]||{}; const icon=g.status==='passed'?'(/)':g.status==='waived'?'(!)':g.status==='failed'?'(x)':'(?)'; return `* ${icon} Gate ${d.number||'?'}: ${d.name||g.id} — ${g.status.replace('-',' ').toUpperCase()}${g.signedBy?', '+wiki(g.signedBy)+', '+fmtDate(g.signDate):''}`;}).join('\n')}
 
-== Known Issues ==
+h2. Known Issues
 ${defectLines(d=>defectStillApplies(d))||'None.'}
 
-== Fixed or Dismissed ==
+h2. Fixed or Dismissed
 ${defectLines(d=>!defectStillApplies(d))||'None.'}`;
 }
 
@@ -7921,7 +7921,7 @@ function generateCommsOutput(type){
   if(msgType==='pre'){
     msg=`📢 *${org} | Release Notice — ${rel.name}*
 Scheduled: *${fmtDate(rel.targetDate,'TBD')}*
-Type: ${rel.type.toUpperCase()} | Delivery: ${(rel.deliveryModels||[]).map(d=>d.toUpperCase()).join(', ')||'—'}
+Type: ${upLabel(rel.type)} | Delivery: ${(rel.deliveryModels||[]).map(upLabel).join(', ')||'—'}
 
 *What's changing:* ${(rel.notes||'').split(/\.\s|\n/)[0].replace(/\.$/,'')||'See release notes.'}
 *Impact:* ${rel.type==='emergency'?'Service interruption possible during deployment window.':'[Describe the expected impact on users]'}
@@ -7970,11 +7970,8 @@ function testAPIExport(){
 // Expose public JS API
 window.RMTool = {
   loadRelease(d){
-    const name = d.name||'Imported Release';
-    const type = d.type||'minor';
-    const gates = getGatesForRelease({type}).map(k=>({id:k,status:'not-started',signedBy:'',signDate:'',notes:'',checklist:{entry:[],exit:[]}}));
-    const envPath = ['DEV','SIT','UAT','PRE-PROD','PROD'];
-    const rel = { id:uid(), name, type, rag:'green', status:'planning', targetDate:d.targetDate||'', rm:d.rm||'', teams:d.teams||'', notes:d.notes||'', deliveryModels:d.deliveryModels||[], components:[], envPath, gates, environments:Object.fromEntries(envPath.map(e=>[e,{version:'',health:'unknown',promoted:false}])), retro:{wentWell:[],didntWork:[],actions:[]}, created:new Date().toISOString(), updated:new Date().toISOString() };
+    const {rel, left} = releaseFromData(d), name = rel.name;
+    if(left.length) console.warn('RMTool.loadRelease left out: '+left.join(', '));
     STATE.releases.push(rel); persistState(); updateBadges();
     showToast(`Release "${name}" loaded via JS API.`,'success',3000);
     return rel.id;
@@ -8166,7 +8163,7 @@ function renderGNGStep(){
   const steps = [
     {
       title:'Step 1 — Release Overview',
-      content:`<div class="hint-banner hint-info" style="margin-bottom:12px;"><strong>${escHtml(rel.name)}</strong> · ${rel.type.toUpperCase()} · Target: ${fmtDate(rel.targetDate,'TBD')} · RM: ${escHtml(rel.rm||'—')}</div>
+      content:`<div class="hint-banner hint-info" style="margin-bottom:12px;"><strong>${escHtml(rel.name)}</strong> · ${escHtml(upLabel(rel.type))} · Target: ${fmtDate(rel.targetDate,'TBD')} · RM: ${escHtml(rel.rm||'—')}</div>
       <div class="info-box"><strong>Scope:</strong> ${(rel.scopeItems||[]).filter(s=>s.status==='included').length} items included, ${(rel.scopeItems||[]).filter(s=>s.status==='deferred').length} deferred<br>
       <strong>Delivery models:</strong> ${(rel.deliveryModels||[]).map(d=>escHtml(getDMLabel(d))).join(', ')||'—'}</div>
       <p style="font-size:12px;color:var(--text2);margin-top:8px;">Confirm you are reviewing the correct release and scope before proceeding.</p>`
@@ -8181,7 +8178,7 @@ function renderGNGStep(){
       title:'Step 3 — Defect Assessment',
       content:`${blockers.length?`<div class="hint-banner hint-danger" style="margin-bottom:10px;"><strong>⚠ ${blockers.length} release-blocking defect(s) open.</strong> These must be resolved or formally waived before GO.</div>`:'<div class="hint-banner hint-info" style="margin-bottom:10px;">✓ No release-blocking defects open.</div>'}
       ${closedBlk.length?`<div class="hint-banner hint-warn" style="margin-bottom:10px;"><strong>◇ ${closedBlk.length} release blocker(s) closed by a recorded decision</strong> (not counted as open): ${closedBlk.map(d=>escHtml(d.title)+' — '+escHtml(defectStatusLine(d))).join('; ')}</div>`:''}
-      ${STATE.defects.filter(d=>d.releaseId===_gngRid).map(d=>`<div class="gng-criterion-row"><span class="defect-sev sev-${d.severity}" style="font-size:10px;">${d.severity.toUpperCase()}</span><div><div style="font-size:12px;">${escHtml(d.title)}</div><div style="font-size:10px;color:var(--text3);">${d.classification.toUpperCase()} · ${escHtml(defectStatusLine(d))}${d.waiver?' — '+escHtml(d.waiver):''}</div></div></div>`).join('')||'<div style="font-size:12px;color:var(--text3);">No defects logged.</div>'}`
+      ${STATE.defects.filter(d=>d.releaseId===_gngRid).map(d=>`<div class="gng-criterion-row"><span class="defect-sev sev-${d.severity}" style="font-size:10px;">${escHtml(upLabel(d.severity))}</span><div><div style="font-size:12px;">${escHtml(d.title)}</div><div style="font-size:10px;color:var(--text3);">${escHtml(upLabel(d.classification))} · ${escHtml(defectStatusLine(d))}${d.waiver?' — '+escHtml(d.waiver):''}</div></div></div>`).join('')||'<div style="font-size:12px;color:var(--text3);">No defects logged.</div>'}`
     },
     {
       title:'Step 4 — Risk Review',
@@ -8392,7 +8389,7 @@ function renderTemplates(){
     <div class="template-card" onclick="loadTemplate('${t.id}')">
       <button class="template-del" onclick="event.stopPropagation();deleteTemplate('${t.id}')" title="Delete">×</button>
       <div class="template-card-title">${escHtml(t.name)}</div>
-      <div class="template-card-meta">${t.type.toUpperCase()} · ${(t.deliveryModels||[]).map(d=>getDMLabel(d)).join(', ')||'—'}</div>
+      <div class="template-card-meta">${t.type.toUpperCase()} · ${(t.deliveryModels||[]).map(d=>escHtml(getDMLabel(d))).join(', ')||'—'}</div>
       <div class="template-card-meta" style="margin-top:3px;">${fmtDate(t.created)}</div>
     </div>
   `).join('') + '</div>';
@@ -8911,7 +8908,7 @@ ${org} · ${rel.name}
 ${'─'.repeat(50)}
 
 RELEASE:   ${rel.name}
-TYPE:      ${rel.type?.toUpperCase()||'—'}
+TYPE:      ${upLabel(rel.type)||'—'}
 DELIVERY:  ${(rel.deliveryModels||[]).map(d=>getDMLabel(d)).join(', ')||'—'}
 
 ROLLBACK STEPS:
