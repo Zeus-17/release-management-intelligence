@@ -3965,7 +3965,7 @@ function renderGates(){
   if(rel.deliveryModels && rel.deliveryModels.length){
     html += `<div class="info-box" style="margin-bottom:12px;"><strong>Delivery models:</strong> ` +
       rel.deliveryModels.map(dm=>`<span class="badge badge-${dm}">${escHtml(upLabel(dm))}</span>`).join(' ') +
-      `<br><small style="color:var(--text3);font-size:10px;margin-top:4px;display:block;">Delivery-model specific notes appear in each gate.</small></div>`;
+      `<br><small style="color:var(--text3);font-size:10px;margin-top:4px;display:block;">Delivery-model notes appear in the SIT, UAT and Production Deployment gates.</small></div>`;
   }
 
   rel.gates.forEach(gate=>{
@@ -4028,7 +4028,7 @@ function renderGates(){
           </div>
         </div>
         <div class="info-box" style="margin-bottom:10px;"><strong>Roles:</strong> ${(def.roles||[]).join(' · ')}<br><strong>Evidence required:</strong> ${def.evidence||'—'}</div>
-        ${getGateReadinessHint(rel, gate)}
+        <div id="gh-${rid}-${gate.id}">${getGateReadinessHint(rel, gate)}</div>
         <div class="signoff-actions">
           <button class="btn btn-primary btn-sm" onclick="openGateSignOff('${rid}','${gate.id}')">Record Sign-Off</button>
           ${gate.status!=='not-started'?`<button class="btn btn-secondary btn-sm" onclick="resetGate('${rid}','${gate.id}')">Reset</button>`:''}
@@ -4055,6 +4055,7 @@ function toggleGateCheck(rid, gid, type, idx, checked){
   if(!checked) gate.checklist[type] = arr.filter(i=>i!==idx);
   rel.updated = new Date().toISOString();
   persistState();
+  const hint = document.getElementById(`gh-${rid}-${gid}`); if(hint) hint.innerHTML = getGateReadinessHint(rel, gate);   // the count of unticked criteria keeps up
   // Update label style live
   const label = event.target.nextElementSibling;
   if(label) label.className = 'checklist-label'+(checked?' done':'');
@@ -8166,6 +8167,8 @@ function renderGNGStep(){
   const closedBlk = STATE.defects.filter(d=>d.releaseId===_gngRid&&isBlockerClosedByDecision(d));   // R-1: shown, never hidden
   const gatesDone = rel.gates.filter(g=>g.status==='passed'||g.status==='waived').length;
   const risks = (rel.risks||[]).filter(r=>r.status==='open'&&parseInt(r.score||0)>=15);
+  // only the gates that come before the decision can be outstanding at the decision
+  const gi = rel.gates.findIndex(g=>g.id==='gng'), due = rel.gates.slice(0, gi<0?rel.gates.length:gi).filter(g=>g.status!=='passed'&&g.status!=='waived').length;
 
   const steps = [
     {
@@ -8179,7 +8182,7 @@ function renderGNGStep(){
       title:'Step 2 — Gate Status',
       content:`<div style="font-size:13px;margin-bottom:12px;">${gatesDone}/${rel.gates.length} gates complete</div>
       ${rel.gates.map(g=>{const d=GATE_DEFS[g.id]||{};const icon=g.status==='passed'?'✓':g.status==='waived'?'~':g.status==='failed'?'✗':'○';const col=g.status==='passed'?'var(--green)':g.status==='waived'?'var(--purple)':g.status==='failed'?'var(--red)':'var(--text3)';return`<div class="gng-criterion-row"><span style="color:${col};font-weight:700;">${icon}</span><div><div style="font-size:12px;">${escHtml(d.name||g.id)}</div><div style="font-size:10px;color:var(--text3);">${g.status.toUpperCase()}${g.signedBy?' — '+escHtml(g.signedBy):''}</div></div></div>`;}).join('')}
-      ${gatesDone<rel.gates.length?`<div class="hint-banner hint-warn" style="margin-top:8px;font-size:11px;"><strong>${rel.gates.length-gatesDone} gate(s) not yet passed.</strong> Waivers require Director-level approval and must be documented.</div>`:''}`
+      ${due?`<div class="hint-banner hint-warn" style="margin-top:8px;font-size:11px;"><strong>${due} gate(s) before the decision not yet passed or waived.</strong> Waivers require Director-level approval and must be documented.</div>`:'<div class="hint-banner hint-info" style="margin-top:8px;font-size:11px;">✓ Every gate before the decision is passed or waived.</div>'}`
     },
     {
       title:'Step 3 — Defect Assessment',
